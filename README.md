@@ -18,7 +18,7 @@ Jackcess Encrypt is not an application. There is no GUI. It's a library, intende
 
 <div align="center"> ──────────────────── </div>
 
-## ✨ Key Features
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/list-check-dark.svg"><img src=".github/icons/list-check.svg" height="20" alt=""></picture> Key Features
 
 * **Drop-in Codec**: Implements Jackcess's `CodecProvider` SPI. Plug it into `DatabaseBuilder` and encrypted files just open.
 
@@ -30,7 +30,7 @@ Jackcess Encrypt is not an application. There is no GUI. It's a library, intende
 
 <p style="height: 20px;">&nbsp;</p>
 
-## 🛠 Tech Stack & Dependencies
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/stack-2-dark.svg"><img src=".github/icons/stack-2.svg" height="20" alt=""></picture> Tech Stack & Dependencies
 
 * **Java Version**: 8 or higher at runtime. As of 5.2.0 Jackcess Encrypt runs on Java 8 again (versions 5.1.0 to 5.1.6 required Java 11), together with Jackcess 5.2.0 or later. LTS versions like Java 17 and 21 are fully supported and tested. Building the project itself requires JDK 21 or higher.
 
@@ -44,7 +44,7 @@ Jackcess Encrypt is not an application. There is no GUI. It's a library, intende
 
 <p style="height: 20px;">&nbsp;</p>
 
-## 📦 Installation
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/package-dark.svg"><img src=".github/icons/package.svg" height="20" alt=""></picture> Installation
 
 Add Jackcess Encrypt alongside Jackcess itself.
 
@@ -70,7 +70,7 @@ implementation 'io.github.spannm:jackcess:5.2.0'
 implementation 'io.github.spannm:jackcess-encrypt:5.2.0'
 ```
 
-## 🚦 Usage Example
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/rocket-dark.svg"><img src=".github/icons/rocket.svg" height="20" alt=""></picture> Usage Example
 
 Register a `CryptCodecProvider` on the `DatabaseBuilder` before opening an encrypted database:
 
@@ -94,11 +94,11 @@ try (Database db = new DatabaseBuilder()
 
 Not every "encrypted" Access file actually requires a password. Many older formats merely obfuscate the data with a key stored in the file itself. In that case `CryptCodecProvider` works without any password at all.
 
-## ❤️ Origin & Maintenance
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/heart-dark.svg"><img src=".github/icons/heart.svg" height="20" alt=""></picture> Origin & Maintenance
 
 This project was forked from the original [Jackcess Encrypt project on SourceForge](https://sourceforge.net/projects/jackcessencrypt/), and is maintained as a companion to [Jackcess](https://github.com/spannm/jackcess). The two projects are released together, although their version numbers are independent.
 
-### ⚖️ License
+### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/scale-dark.svg"><img src=".github/icons/scale.svg" height="20" alt=""></picture> License
 
 Jackcess Encrypt is licensed under the **Apache License, Version 2.0**. See [LICENSE.txt](LICENSE.txt) for details.
 
@@ -108,7 +108,7 @@ Jackcess Encrypt is licensed under the **Apache License, Version 2.0**. See [LIC
 <table style="border-collapse: collapse;">
   <tr>
     <td style="padding: 40px; border: 2px solid #3a82c2;">
-      <strong>Enjoying Jackcess Encrypt? Please leave a 🌟 to support the project!</strong>
+      <strong>Enjoying Jackcess Encrypt? Please leave a star to support the project!</strong>
     </td>
   </tr>
 </table>

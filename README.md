@@ -1,22 +1,27 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner/banner-dark.svg">
+    <img src=".github/banner/banner.svg" width="600" alt="Jackcess Encrypt">
+  </picture>
+</div>
+
+<p align="center">Encryption Support for Jackcess</p>
+
+<div align="center">
   <a href="https://central.sonatype.com/artifact/io.github.spannm/jackcess-encrypt"><img src="https://img.shields.io/maven-central/v/io.github.spannm/jackcess-encrypt?label=Maven%20Central&style=flat-square" alt="Maven Central Version"></a>
-  <img src="https://img.shields.io/maven-central/last-update/io.github.spannm/jackcess-encrypt?label=Updated&style=flat-square&color=blue" alt="Maven Central Last Update">
   <a href="https://github.com/spannm/jackcess-encrypt/stargazers"><img src="https://img.shields.io/github/stars/spannm/jackcess-encrypt?logo=github&label=&logoColor=white&labelColor=555555&color=007ec6&style=flat-square" alt="GitHub Stars"></a>
-  <br>
   <a href="https://github.com/spannm/jackcess-encrypt/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/spannm/jackcess-encrypt/ci.yml?label=Build&style=flat-square" alt="GitHub Actions Workflow Status"></a>
+  <br>
   <a href="https://javadoc.io/doc/io.github.spannm/jackcess-encrypt"><img src="https://javadoc.io/badge2/io.github.spannm/jackcess-encrypt/javadoc.svg?style=flat-square" alt="Javadoc"></a>
 </div>
 
-<h1 align="center">Welcome to Jackcess Encrypt</h1>
-<h3 align="center">Encryption Support for Jackcess</h3>
+<p style="height: 20px;">&nbsp;</p>
 
 **Jackcess Encrypt** is an add-on library for [**Jackcess**](https://github.com/spannm/jackcess), the pure Java API for Microsoft Access databases. It adds support for reading and writing encrypted/password-protected `.mdb`, `.accdb` and Microsoft Money (`.mny`) files.
 
 Jackcess itself deliberately ships without this functionality, as the encryption schemes used by Access and Money rely on cryptographic primitives that are more sensibly maintained in a separate module with its own dependency on [Bouncy Castle](https://www.bouncycastle.org/). This project supplies that missing piece as a `CodecProvider` that plugs directly into Jackcess.
 
 Jackcess Encrypt is not an application. There is no GUI. It's a library, intended for other developers to build Java applications on top of Jackcess.
-
-<div align="center"> ──────────────────── </div>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/list-check-dark.svg"><img src=".github/icons/list-check.svg" height="20" alt=""></picture> Key Features
 
@@ -107,8 +112,10 @@ Jackcess Encrypt is licensed under the **Apache License, Version 2.0**. See [LIC
 <div align="center">
 <table style="border-collapse: collapse;">
   <tr>
-    <td style="padding: 40px; border: 2px solid #3a82c2;">
-      <strong>Enjoying Jackcess Encrypt? Please leave a star to support the project!</strong>
+    <td align="center" style="padding: 40px; border: 2px solid #3a82c2;">
+      <picture><img src=".github/icons/star.svg" height="20" alt=""></picture> <picture><img src=".github/icons/star.svg" height="28" alt=""></picture> <picture><img src=".github/icons/star.svg" height="20" alt=""></picture><br><br>
+      <strong>Enjoying Jackcess Encrypt? Please <a href="https://github.com/spannm/jackcess-encrypt">leave a star</a> to support the project!</strong><br>
+      <small>Your stars help others discover the project and keep it maintained.</small>
     </td>
   </tr>
 </table>

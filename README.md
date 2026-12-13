@@ -59,20 +59,20 @@ Add Jackcess Encrypt alongside Jackcess itself.
 <dependency>
     <groupId>io.github.spannm</groupId>
     <artifactId>jackcess</artifactId>
-    <version>5.2.0</version>
+    <version>5.3.0</version>
 </dependency>
 <dependency>
     <groupId>io.github.spannm</groupId>
     <artifactId>jackcess-encrypt</artifactId>
-    <version>5.2.0</version>
+    <version>5.3.0</version>
 </dependency>
 ```
 
 ### Gradle (Groovy / `build.gradle`)
 
 ```groovy
-implementation 'io.github.spannm:jackcess:5.2.0'
-implementation 'io.github.spannm:jackcess-encrypt:5.2.0'
+implementation 'io.github.spannm:jackcess:5.3.0'
+implementation 'io.github.spannm:jackcess-encrypt:5.3.0'
 ```
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/rocket-dark.svg"><img src=".github/icons/rocket.svg" height="20" alt=""></picture> Usage Example

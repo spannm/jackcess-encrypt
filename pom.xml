@@ -101,7 +101,7 @@
 
         <module.name>${project.groupId}.jackcess.encrypt</module.name>
 
-        <dep.jackcess.version>5.2.0</dep.jackcess.version>
+        <dep.jackcess.version>5.3.0</dep.jackcess.version>
         <dep.bcprov-jdk18on.version>1.87</dep.bcprov-jdk18on.version>
 
         <dep.slf4j.version>2.0.20</dep.slf4j.version>

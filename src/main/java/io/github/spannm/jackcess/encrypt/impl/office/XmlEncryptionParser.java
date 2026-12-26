@@ -223,18 +223,29 @@ public final class XmlEncryptionParser {
     }
 
     private static DocumentBuilder newBuilder() throws ParserConfigurationException {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        maybeSetAttribute(factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        maybeSetAttribute(factory, XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-        factory.setXIncludeAware(false);
-        factory.setExpandEntityReferences(false);
-        factory.setIgnoringComments(true);
-        factory.setCoalescing(true);
-        factory.setNamespaceAware(true);
-        DocumentBuilder builder = factory.newDocumentBuilder();
+        return newBuilder(DocumentBuilderFactory.newInstance());
+    }
+
+    static DocumentBuilder newBuilder(DocumentBuilderFactory _factory) throws ParserConfigurationException {
+        maybeSetFeature(_factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        maybeSetAttribute(_factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        maybeSetAttribute(_factory, XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        maybeSetXIncludeAware(_factory, false);
+        _factory.setExpandEntityReferences(false);
+        _factory.setIgnoringComments(true);
+        _factory.setCoalescing(true);
+        _factory.setNamespaceAware(true);
+        DocumentBuilder builder = _factory.newDocumentBuilder();
         builder.setEntityResolver(IGNORING_ENTITY_RESOLVER);
         return builder;
+    }
+
+    private static void maybeSetFeature(DocumentBuilderFactory _factory, String _featureName, boolean _value) {
+        try {
+            _factory.setFeature(_featureName, _value);
+        } catch (ParserConfigurationException _ex) {
+            LOGGER.log(Level.WARNING, "Xml parser does not support feature {0}", _featureName);
+        }
     }
 
     private static void maybeSetAttribute(DocumentBuilderFactory _factory, String _propName, String _propValue) {
@@ -242,6 +253,14 @@ public final class XmlEncryptionParser {
             _factory.setAttribute(_propName, _propValue);
         } catch (IllegalArgumentException _ex) {
             LOGGER.log(Level.WARNING, "Xml parser does not support property {0}", _propName);
+        }
+    }
+
+    private static void maybeSetXIncludeAware(DocumentBuilderFactory _factory, boolean _state) {
+        try {
+            _factory.setXIncludeAware(_state);
+        } catch (UnsupportedOperationException _ex) {
+            LOGGER.log(Level.WARNING, "Xml parser does not support XInclude configuration");
         }
     }
 

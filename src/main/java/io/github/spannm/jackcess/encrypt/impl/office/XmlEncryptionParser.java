@@ -226,6 +226,13 @@ public final class XmlEncryptionParser {
         return newBuilder(DocumentBuilderFactory.newInstance());
     }
 
+    /**
+     * Configures the given factory with secure DOM defaults and creates a new {@link DocumentBuilder}.
+     *
+     * @param _factory the factory to configure
+     * @return a configured document builder
+     * @throws ParserConfigurationException if the factory cannot create a document builder
+     */
     static DocumentBuilder newBuilder(DocumentBuilderFactory _factory) throws ParserConfigurationException {
         maybeSetFeature(_factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);
         maybeSetAttribute(_factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
@@ -240,6 +247,13 @@ public final class XmlEncryptionParser {
         return builder;
     }
 
+    /**
+     * Sets a feature on the factory, logging a warning if the parser does not support it.
+     *
+     * @param _factory the factory to configure
+     * @param _featureName the feature URI
+     * @param _value the feature value to set
+     */
     private static void maybeSetFeature(DocumentBuilderFactory _factory, String _featureName, boolean _value) {
         try {
             _factory.setFeature(_featureName, _value);
@@ -256,11 +270,17 @@ public final class XmlEncryptionParser {
         }
     }
 
+    /**
+     * Sets XInclude awareness on the factory, logging at {@link Level#FINE} if unsupported.
+     *
+     * @param _factory the factory to configure
+     * @param _state whether XInclude processing should be enabled
+     */
     private static void maybeSetXIncludeAware(DocumentBuilderFactory _factory, boolean _state) {
         try {
             _factory.setXIncludeAware(_state);
         } catch (UnsupportedOperationException _ex) {
-            LOGGER.log(Level.WARNING, "Xml parser does not support XInclude configuration");
+            LOGGER.log(Level.FINE, "Xml parser does not support XInclude configuration");
         }
     }
 

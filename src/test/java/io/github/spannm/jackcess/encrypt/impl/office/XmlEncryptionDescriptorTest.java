@@ -17,7 +17,9 @@ final class XmlEncryptionDescriptorTest {
         "AES,      ChainingModeCBC, AES/CBC",
         "3DES,     ChainingModeCBC, DESede/CBC",
         "3DES_112, ChainingModeECB, DESede",
-        "des,      ChainingModeCFB, DES/CFB"
+        "des,      ChainingModeCFB, DES/CFB",
+        "RC2,      ChainingModeCBC, RC2/CBC",
+        "RC4,      ChainingModeECB, RC4"
     })
     void initCipher_validNames_matchingCipher(String cipher, String chaining, String expectedName) {
         assertThat(XmlEncryptionDescriptor.initCipher(cipher, chaining).getAlgorithmName()).startsWith(expectedName);
@@ -29,5 +31,22 @@ final class XmlEncryptionDescriptorTest {
         assertThatThrownBy(() -> XmlEncryptionDescriptor.initCipher(cipher, "ChainingModeCBC"))
             .isInstanceOf(InvalidCryptoConfigurationException.class)
             .hasMessageStartingWith("Unsupported encryption parameter");
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @CsvSource({
+        "SHA1,       SHA-1",
+        "SHA-256,    SHA-256",
+        "SHA384,     SHA-384",
+        "SHA512,     SHA-512",
+        "MD5,        MD5",
+        "MD4,        MD4",
+        "MD2,        MD2",
+        "RIPEMD-128, RIPEMD128",
+        "RIPEMD-160, RIPEMD160",
+        "WHIRLPOOL,  Whirlpool"
+    })
+    void initDigest_validNames_matchingDigest(String hash, String expectedName) {
+        assertThat(XmlEncryptionDescriptor.initDigest(hash).getAlgorithmName()).isEqualTo(expectedName);
     }
 }

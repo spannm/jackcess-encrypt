@@ -30,6 +30,7 @@ import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * Utility for working with the xml encryption descriptor of agile encryption (OC: 2.3.4.10).
@@ -46,23 +47,24 @@ public final class XmlEncryptionDescriptor {
     /** the cipher algorithms which may be named by an xml encryption descriptor */
     public enum CipherAlgorithm {
         /** AES */
-        AES(AESEngine.class),
+        AES(AESEngine::new),
         /** RC2 */
-        RC2(RC2Engine.class),
+        RC2(RC2Engine::new),
         /** RC4, adapted to the block cipher api */
-        RC4(RC4BlockCipher.class),
+        RC4(RC4BlockCipher::new),
         /** DES */
-        DES(DESEngine.class),
+        DES(DESEngine::new),
         // DESX,
         /** triple DES */
-        _3DES(DESedeEngine.class),
+        _3DES(DESedeEngine::new),
         /** triple DES with a 112 bit key */
-        _3DES112(DESedeEngine.class);
+        _3DES112(DESedeEngine::new);
 
-        private final Class<? extends BlockCipher> blockCipherClazz;
+        @SuppressWarnings("ImmutableEnumChecker") // only stateless constructor references
+        private final Supplier<BlockCipher> blockCipherSupplier;
 
-        CipherAlgorithm(Class<? extends BlockCipher> _blockCipherClazz) {
-            blockCipherClazz = _blockCipherClazz;
+        CipherAlgorithm(Supplier<BlockCipher> _blockCipherSupplier) {
+            blockCipherSupplier = _blockCipherSupplier;
         }
 
         /**
@@ -71,7 +73,7 @@ public final class XmlEncryptionDescriptor {
          * @return a new, uninitialized cipher instance for this algorithm
          */
         public BlockCipher initBlockCipher() {
-            return newInstance(blockCipherClazz);
+            return blockCipherSupplier.get();
         }
     }
 
@@ -125,30 +127,31 @@ public final class XmlEncryptionDescriptor {
     /** the hash algorithms which may be named by an xml encryption descriptor */
     public enum HashAlgorithm {
         /** SHA-1 */
-        SHA1(SHA1Digest.class),
+        SHA1(SHA1Digest::new),
         /** SHA-256 */
-        SHA256(SHA256Digest.class),
+        SHA256(SHA256Digest::new),
         /** SHA-384 */
-        SHA384(SHA384Digest.class),
+        SHA384(SHA384Digest::new),
         /** SHA-512 */
-        SHA512(SHA512Digest.class),
+        SHA512(SHA512Digest::new),
         /** MD5 */
-        MD5(MD5Digest.class),
+        MD5(MD5Digest::new),
         /** MD4 */
-        MD4(MD4Digest.class),
+        MD4(MD4Digest::new),
         /** MD2 */
-        MD2(MD2Digest.class),
+        MD2(MD2Digest::new),
         /** RIPEMD-128 */
-        RIPEMD128(RIPEMD128Digest.class),
+        RIPEMD128(RIPEMD128Digest::new),
         /** RIPEMD-160 */
-        RIPEMD160(RIPEMD160Digest.class),
+        RIPEMD160(RIPEMD160Digest::new),
         /** Whirlpool */
-        WHIRLPOOL(WhirlpoolDigest.class);
+        WHIRLPOOL(WhirlpoolDigest::new);
 
-        private final Class<? extends Digest> digestClazz;
+        @SuppressWarnings("ImmutableEnumChecker") // only stateless constructor references
+        private final Supplier<Digest> digestSupplier;
 
-        HashAlgorithm(Class<? extends Digest> _digestClazz) {
-            digestClazz = _digestClazz;
+        HashAlgorithm(Supplier<Digest> _digestSupplier) {
+            digestSupplier = _digestSupplier;
         }
 
         /**
@@ -157,7 +160,7 @@ public final class XmlEncryptionDescriptor {
          * @return a new digest instance for this algorithm
          */
         public Digest initDigest() {
-            return newInstance(digestClazz);
+            return digestSupplier.get();
         }
     }
 
@@ -223,14 +226,6 @@ public final class XmlEncryptionDescriptor {
             return Enum.valueOf(_enumClazz, _str);
         } catch (IllegalArgumentException _ex) {
             throw new InvalidCryptoConfigurationException("Unsupported encryption parameter: " + origStr);
-        }
-    }
-
-    private static <T> T newInstance(Class<? extends T> _clazz) {
-        try {
-            return _clazz.getDeclaredConstructor().newInstance();
-        } catch (Exception _ex) {
-            throw new InvalidCryptoConfigurationException("Failed initializing encryption algorithm: " + _clazz.getSimpleName(), _ex);
         }
     }
 

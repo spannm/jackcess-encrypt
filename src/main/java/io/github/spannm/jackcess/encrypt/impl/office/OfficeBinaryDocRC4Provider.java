@@ -1,11 +1,11 @@
 package io.github.spannm.jackcess.encrypt.impl.office;
 
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherFactory;
 import io.github.spannm.jackcess.impl.ByteUtil;
 import io.github.spannm.jackcess.impl.PageChannel;
 import org.bouncycastle.crypto.Digest;
+import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.digests.MD5Digest;
+import org.bouncycastle.crypto.engines.RC4Engine;
 import org.bouncycastle.crypto.params.KeyParameter;
 
 import java.nio.ByteBuffer;
@@ -61,8 +61,8 @@ public final class OfficeBinaryDocRC4Provider extends StreamCipherProvider {
     }
 
     @Override
-    protected StreamCipherCompat initCipher() {
-        return StreamCipherFactory.newRC4Engine();
+    protected StreamCipher initCipher() {
+        return new RC4Engine();
     }
 
     @Override
@@ -80,7 +80,7 @@ public final class OfficeBinaryDocRC4Provider extends StreamCipherProvider {
     @Override
     protected boolean verifyPassword(byte[] _password) {
 
-        StreamCipherCompat cipher = decryptInit(getStreamCipher(), computeEncryptionKey(int2bytes(0)));
+        StreamCipher cipher = decryptInit(getStreamCipher(), computeEncryptionKey(int2bytes(0)));
 
         byte[] verifier = decryptBytes(cipher, encVerifier);
         byte[] verifierHash = decryptBytes(cipher, encVerifierHash);

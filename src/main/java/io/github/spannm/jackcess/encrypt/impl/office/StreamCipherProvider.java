@@ -1,8 +1,8 @@
 package io.github.spannm.jackcess.encrypt.impl.office;
 
 import io.github.spannm.jackcess.encrypt.impl.OfficeCryptCodecHandler;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
 import io.github.spannm.jackcess.impl.PageChannel;
+import org.bouncycastle.crypto.StreamCipher;
 
 import java.nio.ByteBuffer;
 
@@ -13,7 +13,7 @@ import java.nio.ByteBuffer;
  * {@link BlockCipherProvider}, stream ciphers can decode on top of the input buffer.
  */
 public abstract class StreamCipherProvider extends OfficeCryptCodecHandler {
-    private StreamCipherCompat cipher;
+    private StreamCipher cipher;
 
     /**
      * Creates a new provider for the given page channel.
@@ -32,7 +32,7 @@ public abstract class StreamCipherProvider extends OfficeCryptCodecHandler {
     }
 
     @Override
-    protected StreamCipherCompat getStreamCipher() {
+    protected StreamCipher getStreamCipher() {
         if (cipher == null) {
             cipher = initCipher();
         }
@@ -45,7 +45,7 @@ public abstract class StreamCipherProvider extends OfficeCryptCodecHandler {
      * @return a new stream cipher instance
      * @throws UnsupportedOperationException if the subclass does not provide a cipher
      */
-    protected StreamCipherCompat initCipher() {
+    protected StreamCipher initCipher() {
         throw new UnsupportedOperationException();
     }
 

@@ -2,11 +2,10 @@ package io.github.spannm.jackcess.encrypt.impl.office;
 
 import io.github.spannm.jackcess.encrypt.InvalidCryptoConfigurationException;
 import io.github.spannm.jackcess.encrypt.model.CTEncryption;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherFactory;
 import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.Digest;
+import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.digests.MD2Digest;
 import org.bouncycastle.crypto.digests.MD4Digest;
 import org.bouncycastle.crypto.digests.MD5Digest;
@@ -21,6 +20,7 @@ import org.bouncycastle.crypto.engines.AESEngine;
 import org.bouncycastle.crypto.engines.DESEngine;
 import org.bouncycastle.crypto.engines.DESedeEngine;
 import org.bouncycastle.crypto.engines.RC2Engine;
+import org.bouncycastle.crypto.engines.RC4Engine;
 import org.bouncycastle.crypto.modes.AEADBlockCipher;
 import org.bouncycastle.crypto.modes.CBCBlockCipher;
 import org.bouncycastle.crypto.modes.CCMBlockCipher;
@@ -302,9 +302,9 @@ public final class XmlEncryptionDescriptor {
     }
 
     static class BlockCipherAdapter implements BlockCipher {
-        private final StreamCipherCompat cipher;
+        private final StreamCipher cipher;
 
-        private BlockCipherAdapter(StreamCipherCompat _cipher) {
+        private BlockCipherAdapter(StreamCipher _cipher) {
             cipher = _cipher;
         }
 
@@ -331,7 +331,7 @@ public final class XmlEncryptionDescriptor {
 
         @Override
         public int processBlock(byte[] _in, int _inOff, byte[] _out, int _outOff) {
-            cipher.processStreamBytes(_in, _inOff, STREAM_CIPHER_BLOCK_SIZE, _out, _outOff);
+            cipher.processBytes(_in, _inOff, STREAM_CIPHER_BLOCK_SIZE, _out, _outOff);
             return STREAM_CIPHER_BLOCK_SIZE;
         }
 
@@ -347,7 +347,7 @@ public final class XmlEncryptionDescriptor {
          * Creates a new RC4 cipher.
          */
         public RC4BlockCipher() {
-            super(StreamCipherFactory.newRC4Engine());
+            super(new RC4Engine());
         }
     }
 

@@ -17,7 +17,6 @@ limitations under the License.
 package io.github.spannm.jackcess.encrypt.impl;
 
 import io.github.spannm.jackcess.encrypt.InvalidCredentialsException;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
 import io.github.spannm.jackcess.impl.ByteUtil;
 import io.github.spannm.jackcess.impl.CodecHandler;
 import io.github.spannm.jackcess.impl.ColumnImpl;
@@ -25,6 +24,7 @@ import io.github.spannm.jackcess.impl.DatabaseImpl;
 import io.github.spannm.jackcess.impl.JetFormat;
 import io.github.spannm.jackcess.impl.PageChannel;
 import org.bouncycastle.crypto.Digest;
+import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.digests.MD5Digest;
 import org.bouncycastle.crypto.digests.SHA1Digest;
 import org.bouncycastle.crypto.params.KeyParameter;
@@ -116,7 +116,7 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
     }
 
     private void verifyPassword(ByteBuffer _buffer, byte[] _testEncodingKey, byte[] _testBytes) {
-        StreamCipherCompat engine = decryptInit(getStreamCipher(), new KeyParameter(_testEncodingKey));
+        StreamCipher engine = decryptInit(getStreamCipher(), new KeyParameter(_testEncodingKey));
 
         byte[] encrypted4BytesCheck = getPasswordTestBytes(_buffer);
         if (isBlankKey(encrypted4BytesCheck)) {

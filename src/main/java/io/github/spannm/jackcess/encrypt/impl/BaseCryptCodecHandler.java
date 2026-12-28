@@ -16,7 +16,6 @@ limitations under the License.
 
 package io.github.spannm.jackcess.encrypt.impl;
 
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
 import io.github.spannm.jackcess.impl.ByteUtil;
 import io.github.spannm.jackcess.impl.CodecHandler;
 import io.github.spannm.jackcess.impl.PageChannel;
@@ -25,6 +24,7 @@ import org.bouncycastle.crypto.BufferedBlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.Digest;
 import org.bouncycastle.crypto.InvalidCipherTextException;
+import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
@@ -108,7 +108,7 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @return the stream cipher instance
      * @throws UnsupportedOperationException if this handler does not use a stream cipher
      */
-    protected StreamCipherCompat getStreamCipher() {
+    protected StreamCipher getStreamCipher() {
         throw new UnsupportedOperationException();
     }
 
@@ -143,10 +143,10 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @param _pageNumber the number of the page contained in the buffer
      */
     protected void streamDecrypt(ByteBuffer _buffer, int _pageNumber) {
-        StreamCipherCompat cipher = decryptInit(getStreamCipher(), getCipherParams(_pageNumber));
+        StreamCipher cipher = decryptInit(getStreamCipher(), getCipherParams(_pageNumber));
 
         byte[] array = _buffer.array();
-        cipher.processStreamBytes(array, 0, array.length, array, 0);
+        cipher.processBytes(array, 0, array.length, array, 0);
     }
 
     /**
@@ -160,14 +160,14 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @return a temporary buffer holding the encrypted page
      */
     protected ByteBuffer streamEncrypt(ByteBuffer _buffer, int _pageNumber, int _pageOffset) {
-        StreamCipherCompat cipher = encryptInit(getStreamCipher(), getCipherParams(_pageNumber));
+        StreamCipher cipher = encryptInit(getStreamCipher(), getCipherParams(_pageNumber));
 
         // note, we always start encoding at offset 0 so that we apply the cipher
         // to the correct part of the stream. however, we can stop when we get to
         // the limit.
         int limit = _buffer.limit();
         ByteBuffer encodeBuf = getTempBuffer();
-        cipher.processStreamBytes(_buffer.array(), 0, limit, encodeBuf.array(), 0);
+        cipher.processBytes(_buffer.array(), 0, limit, encodeBuf.array(), 0);
         return encodeBuf;
     }
 
@@ -225,7 +225,7 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @param params the cipher parameters (key and, if applicable, IV)
      * @return the given cipher
      */
-    protected static StreamCipherCompat decryptInit(StreamCipherCompat cipher, CipherParameters params) {
+    protected static StreamCipher decryptInit(StreamCipher cipher, CipherParameters params) {
         cipher.init(CIPHER_DECRYPT_MODE, params);
         return cipher;
     }
@@ -249,7 +249,7 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @param params the cipher parameters (key and, if applicable, IV)
      * @return the given cipher
      */
-    protected static StreamCipherCompat encryptInit(StreamCipherCompat cipher, CipherParameters params) {
+    protected static StreamCipher encryptInit(StreamCipher cipher, CipherParameters params) {
         cipher.init(CIPHER_ENCRYPT_MODE, params);
         return cipher;
     }
@@ -273,9 +273,9 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * @param _encBytes the encrypted bytes
      * @return a new array with the decrypted bytes
      */
-    protected static byte[] decryptBytes(StreamCipherCompat _cipher, byte[] _encBytes) {
+    protected static byte[] decryptBytes(StreamCipher _cipher, byte[] _encBytes) {
         byte[] bytes = new byte[_encBytes.length];
-        _cipher.processStreamBytes(_encBytes, 0, _encBytes.length, bytes, 0);
+        _cipher.processBytes(_encBytes, 0, _encBytes.length, bytes, 0);
         return bytes;
     }
 

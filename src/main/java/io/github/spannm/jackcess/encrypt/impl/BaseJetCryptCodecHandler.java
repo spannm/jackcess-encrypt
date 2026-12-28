@@ -1,8 +1,8 @@
 package io.github.spannm.jackcess.encrypt.impl;
 
-import io.github.spannm.jackcess.encrypt.util.StreamCipherCompat;
-import io.github.spannm.jackcess.encrypt.util.StreamCipherFactory;
 import io.github.spannm.jackcess.impl.PageChannel;
+import org.bouncycastle.crypto.StreamCipher;
+import org.bouncycastle.crypto.engines.RC4Engine;
 
 import java.nio.ByteBuffer;
 
@@ -12,7 +12,7 @@ import java.nio.ByteBuffer;
  * range reported by {@link #getMaxEncodedPage()}.
  */
 public abstract class BaseJetCryptCodecHandler extends BaseCryptCodecHandler {
-    private StreamCipherCompat engine;
+    private StreamCipher engine;
 
     /**
      * Creates a new handler for the given page channel.
@@ -38,9 +38,9 @@ public abstract class BaseJetCryptCodecHandler extends BaseCryptCodecHandler {
     }
 
     @Override
-    protected final StreamCipherCompat getStreamCipher() {
+    protected final StreamCipher getStreamCipher() {
         if (engine == null) {
-            engine = StreamCipherFactory.newRC4Engine();
+            engine = new RC4Engine();
         }
         return engine;
     }

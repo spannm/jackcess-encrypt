@@ -1,0 +1,6 @@
+# Commits that only rename or reformat code, to be skipped by git blame.
+# GitHub picks this file up automatically. For local use run once per clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# drop underscore prefix in parameter names
+c0a7b8b16e5a39d4550445d11b49360187e38690

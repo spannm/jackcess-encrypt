@@ -18,11 +18,11 @@ public abstract class StreamCipherProvider extends OfficeCryptCodecHandler {
     /**
      * Creates a new provider for the given page channel.
      *
-     * @param _channel the page channel of the database being read or written
-     * @param _encodingKey the encoding key read from the database header
+     * @param channel the page channel of the database being read or written
+     * @param encodingKey the encoding key read from the database header
      */
-    protected StreamCipherProvider(PageChannel _channel, byte[] _encodingKey) {
-        super(_channel, _encodingKey);
+    protected StreamCipherProvider(PageChannel channel, byte[] encodingKey) {
+        super(channel, encodingKey);
     }
 
     @Override
@@ -50,13 +50,13 @@ public abstract class StreamCipherProvider extends OfficeCryptCodecHandler {
     }
 
     @Override
-    protected void decodePageImpl(ByteBuffer _inPage, ByteBuffer _outPage, int _pageNumber) {
-        streamDecrypt(_inPage, _pageNumber);
+    protected void decodePageImpl(ByteBuffer inPage, ByteBuffer outPage, int pageNumber) {
+        streamDecrypt(inPage, pageNumber);
     }
 
     @Override
-    public ByteBuffer encodePageImpl(ByteBuffer _buffer, int _pageNumber, int _pageOffset) {
-        return streamEncrypt(_buffer, _pageNumber, _pageOffset);
+    public ByteBuffer encodePageImpl(ByteBuffer buffer, int pageNumber, int pageOffset) {
+        return streamEncrypt(buffer, pageNumber, pageOffset);
     }
 
     @Override

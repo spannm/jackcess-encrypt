@@ -31,21 +31,21 @@ public final class RC4CryptoAPIProvider extends StreamCipherProvider {
     /**
      * Creates a new provider reading its configuration from the given encryption info buffer.
      *
-     * @param _channel the page channel of the database being opened
-     * @param _encodingKey the encoding key read from the database header
-     * @param _encProvBuf buffer positioned at the encryption provider info
-     * @param _password the password bytes (UTF-16LE encoded)
+     * @param channel the page channel of the database being opened
+     * @param encodingKey the encoding key read from the database header
+     * @param encProvBuf buffer positioned at the encryption provider info
+     * @param password the password bytes (UTF-16LE encoded)
      * @throws io.github.spannm.jackcess.encrypt.InvalidCryptoConfigurationException if the
      *             encryption info does not describe a valid RC4/SHA-1 configuration
      */
-    public RC4CryptoAPIProvider(PageChannel _channel, byte[] _encodingKey, ByteBuffer _encProvBuf, byte[] _password) {
-        super(_channel, _encodingKey);
-        header = EncryptionHeader.read(_encProvBuf, VALID_CRYPTO_ALGOS, VALID_HASH_ALGOS);
+    public RC4CryptoAPIProvider(PageChannel channel, byte[] encodingKey, ByteBuffer encProvBuf, byte[] password) {
+        super(channel, encodingKey);
+        header = EncryptionHeader.read(encProvBuf, VALID_CRYPTO_ALGOS, VALID_HASH_ALGOS);
 
-        verifier = new EncryptionVerifier(_encProvBuf, header.getCryptoAlgorithm());
+        verifier = new EncryptionVerifier(encProvBuf, header.getCryptoAlgorithm());
 
         // OC: 2.3.5.2 (part 1)
-        baseHash = hash(getDigest(), verifier.getSalt(), _password);
+        baseHash = hash(getDigest(), verifier.getSalt(), password);
         encKeyByteSize = bits2bytes(header.getKeySize());
     }
 
@@ -67,15 +67,15 @@ public final class RC4CryptoAPIProvider extends StreamCipherProvider {
     }
 
     @Override
-    protected KeyParameter computeCipherParams(int _pageNumber) {
+    protected KeyParameter computeCipherParams(int pageNumber) {
         // when actually decrypting pages, we incorporate the "encoding key"
-        return computeEncryptionKey(getEncodingKey(_pageNumber));
+        return computeEncryptionKey(getEncodingKey(pageNumber));
     }
 
-    private KeyParameter computeEncryptionKey(byte[] _blockBytes) {
+    private KeyParameter computeEncryptionKey(byte[] blockBytes) {
 
         // OC: 2.3.5.2 (part 2)
-        byte[] encKey = hash(getDigest(), baseHash, _blockBytes, encKeyByteSize);
+        byte[] encKey = hash(getDigest(), baseHash, blockBytes, encKeyByteSize);
         if (header.getKeySize() == 40) {
             encKey = ByteUtil.copyOf(encKey, bits2bytes(128));
         }
@@ -83,7 +83,7 @@ public final class RC4CryptoAPIProvider extends StreamCipherProvider {
     }
 
     @Override
-    protected boolean verifyPassword(byte[] _password) {
+    protected boolean verifyPassword(byte[] password) {
         StreamCipher lcipher = decryptInit(getStreamCipher(), computeEncryptionKey(int2bytes(0)));
 
         byte[] lverifier = decryptBytes(lcipher, verifier.getEncryptedVerifier());

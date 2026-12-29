@@ -193,12 +193,12 @@ public class CTKeyData {
     /**
      * Sets the value of the saltValue property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setSaltValue(byte[] _value) {
-        this.saltValue = _value;
+    public void setSaltValue(byte[] value) {
+        this.saltValue = value;
     }
 
 }

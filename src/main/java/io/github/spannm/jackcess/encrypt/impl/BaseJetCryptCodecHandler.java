@@ -17,11 +17,11 @@ public abstract class BaseJetCryptCodecHandler extends BaseCryptCodecHandler {
     /**
      * Creates a new handler for the given page channel.
      *
-     * @param _channel the page channel of the database being read or written
-     * @param _encodingKey the database specific encoding key, may be {@code null}
+     * @param channel the page channel of the database being read or written
+     * @param encodingKey the database specific encoding key, may be {@code null}
      */
-    protected BaseJetCryptCodecHandler(PageChannel _channel, byte[] _encodingKey) {
-        super(_channel, _encodingKey);
+    protected BaseJetCryptCodecHandler(PageChannel channel, byte[] encodingKey) {
+        super(channel, encodingKey);
     }
 
     @Override
@@ -46,27 +46,27 @@ public abstract class BaseJetCryptCodecHandler extends BaseCryptCodecHandler {
     }
 
     @Override
-    public void decodePage(ByteBuffer _inPage, ByteBuffer _outPage, int _pageNumber) {
-        if (!isEncryptedPage(_pageNumber)) {
+    public void decodePage(ByteBuffer inPage, ByteBuffer outPage, int pageNumber) {
+        if (!isEncryptedPage(pageNumber)) {
             // not encoded
             return;
         }
 
-        streamDecrypt(_inPage, _pageNumber);
+        streamDecrypt(inPage, pageNumber);
     }
 
     @Override
-    public ByteBuffer encodePage(ByteBuffer _buffer, int _pageNumber, int _pageOffset) {
-        if (!isEncryptedPage(_pageNumber)) {
+    public ByteBuffer encodePage(ByteBuffer buffer, int pageNumber, int pageOffset) {
+        if (!isEncryptedPage(pageNumber)) {
             // not encoded
-            return _buffer;
+            return buffer;
         }
 
-        return streamEncrypt(_buffer, _pageNumber, _pageOffset);
+        return streamEncrypt(buffer, pageNumber, pageOffset);
     }
 
-    private boolean isEncryptedPage(int _pageNumber) {
-        return _pageNumber > 0 && _pageNumber <= getMaxEncodedPage();
+    private boolean isEncryptedPage(int pageNumber) {
+        return pageNumber > 0 && pageNumber <= getMaxEncodedPage();
     }
 
     /**

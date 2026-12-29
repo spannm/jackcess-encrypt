@@ -25,11 +25,11 @@ public abstract class KeyCache<K> {
     /**
      * Returns the key for the given page, computing and caching it if necessary.
      *
-     * @param _pageNumber the database page number
+     * @param pageNumber the database page number
      * @return the key for the given page
      */
-    public K get(int _pageNumber) {
-        return map.computeIfAbsent(_pageNumber, this::computeKey);
+    public K get(int pageNumber) {
+        return map.computeIfAbsent(pageNumber, this::computeKey);
     }
 
     /**

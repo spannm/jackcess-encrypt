@@ -24,21 +24,21 @@ public class EncryptionVerifier {
     /**
      * Reads a verifier from the given buffer.
      *
-     * @param _buffer buffer positioned at the start of the EncryptionVerifier structure
-     * @param _cryptoAlg the encryption algorithm of the database, which determines the length of
+     * @param buffer buffer positioned at the start of the EncryptionVerifier structure
+     * @param cryptoAlg the encryption algorithm of the database, which determines the length of
      *            the encrypted verifier hash
      * @throws InvalidCryptoConfigurationException if the salt size is not the expected one
      */
-    public EncryptionVerifier(ByteBuffer _buffer, EncryptionHeader.CryptoAlgorithm _cryptoAlg) {
+    public EncryptionVerifier(ByteBuffer buffer, EncryptionHeader.CryptoAlgorithm cryptoAlg) {
         // OC: 2.3.3 EncryptionVerifier Structure
-        saltSize = _buffer.getInt();
+        saltSize = buffer.getInt();
         if (saltSize != SALT_SIZE) {
             throw new InvalidCryptoConfigurationException("salt size " + saltSize + " must be " + SALT_SIZE);
         }
-        salt = ByteUtil.getBytes(_buffer, saltSize);
-        encryptedVerifier = ByteUtil.getBytes(_buffer, ENC_VERIFIER_SIZE);
-        verifierHashSize = _buffer.getInt();
-        encryptedVerifierHash = ByteUtil.getBytes(_buffer, _cryptoAlg.getEncryptedVerifierHashLen());
+        salt = ByteUtil.getBytes(buffer, saltSize);
+        encryptedVerifier = ByteUtil.getBytes(buffer, ENC_VERIFIER_SIZE);
+        verifierHashSize = buffer.getInt();
+        encryptedVerifierHash = ByteUtil.getBytes(buffer, cryptoAlg.getEncryptedVerifierHashLen());
     }
 
     /**

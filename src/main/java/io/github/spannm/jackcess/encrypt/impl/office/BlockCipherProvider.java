@@ -21,11 +21,11 @@ public abstract class BlockCipherProvider extends OfficeCryptCodecHandler {
     /**
      * Creates a new provider for the given page channel.
      *
-     * @param _channel the page channel of the database being read or written
-     * @param _encodingKey the encoding key read from the database header
+     * @param channel the page channel of the database being read or written
+     * @param encodingKey the encoding key read from the database header
      */
-    protected BlockCipherProvider(PageChannel _channel, byte[] _encodingKey) {
-        super(_channel, _encodingKey);
+    protected BlockCipherProvider(PageChannel channel, byte[] encodingKey) {
+        super(channel, encodingKey);
     }
 
     @Override
@@ -87,13 +87,13 @@ public abstract class BlockCipherProvider extends OfficeCryptCodecHandler {
     }
 
     @Override
-    protected void decodePageImpl(ByteBuffer _inPage, ByteBuffer _outPage, int _pageNumber) {
-        blockDecrypt(_inPage, _outPage, _pageNumber);
+    protected void decodePageImpl(ByteBuffer inPage, ByteBuffer outPage, int pageNumber) {
+        blockDecrypt(inPage, outPage, pageNumber);
     }
 
     @Override
-    public ByteBuffer encodePageImpl(ByteBuffer _buffer, int _pageNumber, int _pageOffset) {
-        return blockEncrypt(_buffer, _pageNumber);
+    public ByteBuffer encodePageImpl(ByteBuffer buffer, int pageNumber, int pageOffset) {
+        return blockEncrypt(buffer, pageNumber);
     }
 
     @Override

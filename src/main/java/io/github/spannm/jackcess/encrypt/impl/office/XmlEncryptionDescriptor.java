@@ -63,8 +63,8 @@ public final class XmlEncryptionDescriptor {
         @SuppressWarnings("ImmutableEnumChecker") // only stateless constructor references
         private final Supplier<BlockCipher> blockCipherSupplier;
 
-        CipherAlgorithm(Supplier<BlockCipher> _blockCipherSupplier) {
-            blockCipherSupplier = _blockCipherSupplier;
+        CipherAlgorithm(Supplier<BlockCipher> blockCipherSupplier) {
+            this.blockCipherSupplier = blockCipherSupplier;
         }
 
         /**
@@ -82,46 +82,46 @@ public final class XmlEncryptionDescriptor {
         /** cipher block chaining */
         CHAININGMODECBC {
             @Override
-            public BlockCipher initChainingMode(BlockCipher _baseCipher) {
-                return new CBCBlockCipher(_baseCipher);
+            public BlockCipher initChainingMode(BlockCipher baseCipher) {
+                return new CBCBlockCipher(baseCipher);
             }
         },
         /** cipher feedback */
         CHAININGMODECFB {
             @Override
-            public BlockCipher initChainingMode(BlockCipher _baseCipher) {
-                return new CFBBlockCipher(_baseCipher, 8);
+            public BlockCipher initChainingMode(BlockCipher baseCipher) {
+                return new CFBBlockCipher(baseCipher, 8);
             }
         },
         /** counter with CBC-MAC */
         CHAININGMODECCM {
             @Override
-            public BlockCipher initChainingMode(BlockCipher _baseCipher) {
-                return new AEADBlockCipherAdapter(new CCMBlockCipher(_baseCipher));
+            public BlockCipher initChainingMode(BlockCipher baseCipher) {
+                return new AEADBlockCipherAdapter(new CCMBlockCipher(baseCipher));
             }
         },
         /** Galois/counter mode */
         CHAININGMODEGCM {
             @Override
-            public BlockCipher initChainingMode(BlockCipher _baseCipher) {
-                return new AEADBlockCipherAdapter(new GCMBlockCipher(_baseCipher));
+            public BlockCipher initChainingMode(BlockCipher baseCipher) {
+                return new AEADBlockCipherAdapter(new GCMBlockCipher(baseCipher));
             }
         },
         /** electronic codebook (no chaining) */
         CHAININGMODEECB {
             @Override
-            public BlockCipher initChainingMode(BlockCipher _baseCipher) {
-                return new ECBBlockCipher(_baseCipher);
+            public BlockCipher initChainingMode(BlockCipher baseCipher) {
+                return new ECBBlockCipher(baseCipher);
             }
         };
 
         /**
          * Wraps the given cipher in this chaining mode.
          *
-         * @param _baseCipher the base cipher
+         * @param baseCipher the base cipher
          * @return the cipher with the chaining mode applied
          */
-        public abstract BlockCipher initChainingMode(BlockCipher _baseCipher);
+        public abstract BlockCipher initChainingMode(BlockCipher baseCipher);
     }
 
     /** the hash algorithms which may be named by an xml encryption descriptor */
@@ -150,8 +150,8 @@ public final class XmlEncryptionDescriptor {
         @SuppressWarnings("ImmutableEnumChecker") // only stateless constructor references
         private final Supplier<Digest> digestSupplier;
 
-        HashAlgorithm(Supplier<Digest> _digestSupplier) {
-            digestSupplier = _digestSupplier;
+        HashAlgorithm(Supplier<Digest> digestSupplier) {
+            this.digestSupplier = digestSupplier;
         }
 
         /**
@@ -170,16 +170,16 @@ public final class XmlEncryptionDescriptor {
     /**
      * Parses the given xml encryption descriptor.
      *
-     * @param _xmlBytes the raw xml bytes taken from the database header
+     * @param xmlBytes the raw xml bytes taken from the database header
      * @return the parsed encryption descriptor
      * @throws InvalidCryptoConfigurationException if the descriptor could not be parsed
      */
-    public static CTEncryption parseEncryptionDescriptor(byte[] _xmlBytes) {
-        return XmlEncryptionParser.parseEncryptionDescriptor(_xmlBytes);
+    public static CTEncryption parseEncryptionDescriptor(byte[] xmlBytes) {
+        return XmlEncryptionParser.parseEncryptionDescriptor(xmlBytes);
     }
 
-    private static CipherAlgorithm getAlgorithm(String _str) {
-        return parseEnum(_str, CipherAlgorithm.class);
+    private static CipherAlgorithm getAlgorithm(String str) {
+        return parseEnum(str, CipherAlgorithm.class);
     }
 
     private static CipherChaining getChaining(String str) {
@@ -204,27 +204,27 @@ public final class XmlEncryptionDescriptor {
     /**
      * Creates the cipher named by the given descriptor values.
      *
-     * @param _cipherStr the cipher algorithm name as found in the encryption descriptor
-     * @param _chainStr the cipher chaining name as found in the encryption descriptor
+     * @param cipherStr the cipher algorithm name as found in the encryption descriptor
+     * @param chainStr the cipher chaining name as found in the encryption descriptor
      * @return a new cipher instance with the chaining mode applied
      * @throws InvalidCryptoConfigurationException if the algorithm or chaining mode is not
      *             supported
      */
-    public static BlockCipher initCipher(String _cipherStr, String _chainStr) {
-        return getChaining(_chainStr).initChainingMode(getAlgorithm(_cipherStr).initBlockCipher());
+    public static BlockCipher initCipher(String cipherStr, String chainStr) {
+        return getChaining(chainStr).initChainingMode(getAlgorithm(cipherStr).initBlockCipher());
     }
 
     @SuppressWarnings("PMD.ParameterAssignment")
-    private static <E extends Enum<E>> E parseEnum(String _str, Class<E> _enumClazz) {
-        String origStr = _str;
+    private static <E extends Enum<E>> E parseEnum(String str, Class<E> enumClazz) {
+        String origStr = str;
         // massage the enum str a bit to be a valid enum
-        _str = _str.trim().toUpperCase(Locale.ROOT).replaceAll("[-_]", "");
-        if (!_str.isEmpty() && Character.isDigit(_str.charAt(0))) {
-            _str = '_' + _str;
+        str = str.trim().toUpperCase(Locale.ROOT).replaceAll("[-_]", "");
+        if (!str.isEmpty() && Character.isDigit(str.charAt(0))) {
+            str = '_' + str;
         }
         try {
-            return Enum.valueOf(_enumClazz, _str);
-        } catch (IllegalArgumentException _ex) {
+            return Enum.valueOf(enumClazz, str);
+        } catch (IllegalArgumentException ex) {
             throw new InvalidCryptoConfigurationException("Unsupported encryption parameter: " + origStr);
         }
     }
@@ -232,8 +232,8 @@ public final class XmlEncryptionDescriptor {
     private static final class AEADBlockCipherAdapter implements BlockCipher {
         private final AEADBlockCipher cipher;
 
-        private AEADBlockCipherAdapter(AEADBlockCipher _cipher) {
-            cipher = _cipher;
+        private AEADBlockCipherAdapter(AEADBlockCipher cipher) {
+            this.cipher = cipher;
         }
 
         @Override
@@ -247,13 +247,13 @@ public final class XmlEncryptionDescriptor {
         }
 
         @Override
-        public void init(boolean _forEncryption, CipherParameters _params) {
-            cipher.init(_forEncryption, _params);
+        public void init(boolean forEncryption, CipherParameters params) {
+            cipher.init(forEncryption, params);
         }
 
         @Override
-        public int processBlock(byte[] _in, int _inOff, byte[] _out, int _outOff) {
-            return cipher.processBytes(_in, _inOff, getBlockSize(), _out, _outOff);
+        public int processBlock(byte[] in, int inOff, byte[] out, int outOff) {
+            return cipher.processBytes(in, inOff, getBlockSize(), out, outOff);
         }
 
         @Override
@@ -265,8 +265,8 @@ public final class XmlEncryptionDescriptor {
     private static final class ECBBlockCipher implements BlockCipher {
         private final BlockCipher cipher;
 
-        private ECBBlockCipher(BlockCipher _cipher) {
-            cipher = _cipher;
+        private ECBBlockCipher(BlockCipher cipher) {
+            this.cipher = cipher;
         }
 
         @Override
@@ -280,19 +280,19 @@ public final class XmlEncryptionDescriptor {
         }
 
         @Override
-        public void init(boolean _forEncryption, CipherParameters _params) {
-            if (_params instanceof ParametersWithIV) {
-                cipher.init(_forEncryption, ((ParametersWithIV) _params).getParameters());
-            } else if (_params instanceof KeyParameter) {
-                cipher.init(_forEncryption, _params);
+        public void init(boolean forEncryption, CipherParameters params) {
+            if (params instanceof ParametersWithIV) {
+                cipher.init(forEncryption, ((ParametersWithIV) params).getParameters());
+            } else if (params instanceof KeyParameter) {
+                cipher.init(forEncryption, params);
             } else {
                 throw new IllegalArgumentException("invalid parameters passed to ECB");
             }
         }
 
         @Override
-        public int processBlock(byte[] _in, int _inOff, byte[] _out, int _outOff) {
-            return cipher.processBlock(_in, _inOff, _out, _outOff);
+        public int processBlock(byte[] in, int inOff, byte[] out, int outOff) {
+            return cipher.processBlock(in, inOff, out, outOff);
         }
 
         @Override
@@ -304,8 +304,8 @@ public final class XmlEncryptionDescriptor {
     static class BlockCipherAdapter implements BlockCipher {
         private final StreamCipher cipher;
 
-        private BlockCipherAdapter(StreamCipher _cipher) {
-            cipher = _cipher;
+        private BlockCipherAdapter(StreamCipher cipher) {
+            this.cipher = cipher;
         }
 
         @Override
@@ -319,19 +319,19 @@ public final class XmlEncryptionDescriptor {
         }
 
         @Override
-        public void init(boolean _forEncryption, CipherParameters _params) {
-            if (_params instanceof ParametersWithIV) {
-                cipher.init(_forEncryption, ((ParametersWithIV) _params).getParameters());
-            } else if (_params instanceof KeyParameter) {
-                cipher.init(_forEncryption, _params);
+        public void init(boolean forEncryption, CipherParameters params) {
+            if (params instanceof ParametersWithIV) {
+                cipher.init(forEncryption, ((ParametersWithIV) params).getParameters());
+            } else if (params instanceof KeyParameter) {
+                cipher.init(forEncryption, params);
             } else {
                 throw new IllegalArgumentException("invalid parameters passed to " + getAlgorithmName());
             }
         }
 
         @Override
-        public int processBlock(byte[] _in, int _inOff, byte[] _out, int _outOff) {
-            cipher.processBytes(_in, _inOff, STREAM_CIPHER_BLOCK_SIZE, _out, _outOff);
+        public int processBlock(byte[] in, int inOff, byte[] out, int outOff) {
+            cipher.processBytes(in, inOff, STREAM_CIPHER_BLOCK_SIZE, out, outOff);
             return STREAM_CIPHER_BLOCK_SIZE;
         }
 

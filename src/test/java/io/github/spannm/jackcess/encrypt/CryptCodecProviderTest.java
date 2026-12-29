@@ -358,23 +358,23 @@ final class CryptCodecProviderTest extends AbstractBaseTest {
         return open(copy.getPath(), false, pwd);
     }
 
-    static Database open(String _fileName, boolean _readOnly, String _pwd) throws Exception {
+    static Database open(String fileName, boolean readOnly, String pwd) throws Exception {
         return CryptCodecUtil.withCodecProvider(new DatabaseBuilder()
-            .withFile(new File(_fileName))
-            .withReadOnly(_readOnly),
-            _pwd).open();
+            .withFile(new File(fileName))
+            .withReadOnly(readOnly),
+            pwd).open();
     }
 
     /** Returns a read-only builder for the given database without a codec provider. */
-    static DatabaseBuilder builderWithoutCodec(String _fileName) {
-        return new DatabaseBuilder().withFile(new File(_fileName)).withReadOnly(true);
+    static DatabaseBuilder builderWithoutCodec(String fileName) {
+        return new DatabaseBuilder().withFile(new File(fileName)).withReadOnly(true);
     }
 
     static void checkCryptoStrength() {
         boolean unlimitedCrypto;
         try {
             unlimitedCrypto = javax.crypto.Cipher.getMaxAllowedKeyLength("AES") > 256;
-        } catch (NoSuchAlgorithmException _ex) {
+        } catch (NoSuchAlgorithmException ex) {
             unlimitedCrypto = false;
         }
         System.out.println("Unlimited strength cryptography: " + unlimitedCrypto);

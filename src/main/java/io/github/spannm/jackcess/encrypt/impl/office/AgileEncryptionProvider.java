@@ -37,24 +37,24 @@ public final class AgileEncryptionProvider extends BlockCipherProvider {
      * Creates a new provider reading its configuration from the xml encryption descriptor contained
      * in the given encryption info buffer.
      *
-     * @param _channel the page channel of the database being opened
-     * @param _encodingKey the encoding key read from the database header
-     * @param _encProvBuf buffer positioned at the encryption provider info
-     * @param _password the password bytes (UTF-16LE encoded)
+     * @param channel the page channel of the database being opened
+     * @param encodingKey the encoding key read from the database header
+     * @param encProvBuf buffer positioned at the encryption provider info
+     * @param password the password bytes (UTF-16LE encoded)
      * @throws InvalidCryptoConfigurationException if the encryption descriptor is invalid or does
      *             not contain exactly one password key encryptor
      */
-    public AgileEncryptionProvider(PageChannel _channel, byte[] _encodingKey, ByteBuffer _encProvBuf, byte[] _password) {
-        super(_channel, _encodingKey);
+    public AgileEncryptionProvider(PageChannel channel, byte[] encodingKey, ByteBuffer encProvBuf, byte[] password) {
+        super(channel, encodingKey);
 
         // OC: 2.3.4.10
-        int reservedVal = _encProvBuf.getInt();
+        int reservedVal = encProvBuf.getInt();
         if (reservedVal != RESERVED_VAL) {
             throw new InvalidCryptoConfigurationException("Unexpected reserved value " + reservedVal);
         }
 
-        byte[] xmlBytes = new byte[_encProvBuf.remaining()];
-        _encProvBuf.get(xmlBytes);
+        byte[] xmlBytes = new byte[encProvBuf.remaining()];
+        encProvBuf.get(xmlBytes);
         encryptDesc = XmlEncryptionDescriptor.parseEncryptionDescriptor(xmlBytes);
 
         // for now we expect a single, password key encryptor
@@ -71,7 +71,7 @@ public final class AgileEncryptionProvider extends BlockCipherProvider {
         }
         pwdKeyEnc = lpwdKeyEnc;
 
-        keyValue = decryptKeyValue(_password);
+        keyValue = decryptKeyValue(password);
     }
 
     @Override
@@ -96,10 +96,10 @@ public final class AgileEncryptionProvider extends BlockCipherProvider {
     }
 
     @Override
-    protected boolean verifyPassword(byte[] _pwdBytes) {
+    protected boolean verifyPassword(byte[] pwdBytes) {
 
-        byte[] verifier = decryptVerifierHashInput(_pwdBytes);
-        byte[] verifierHash = decryptVerifierHashValue(_pwdBytes);
+        byte[] verifier = decryptVerifierHashInput(pwdBytes);
+        byte[] verifierHash = decryptVerifierHashValue(pwdBytes);
 
         byte[] testHash = hash(getDigest(), verifier);
         int blockSize = (int) pwdKeyEnc.getBlockSize();
@@ -113,54 +113,54 @@ public final class AgileEncryptionProvider extends BlockCipherProvider {
     }
 
     @Override
-    protected ParametersWithIV computeCipherParams(int _pageNumber) {
+    protected ParametersWithIV computeCipherParams(int pageNumber) {
         // when actually decrypting pages, we incorporate the "encoding key"
-        byte[] blockBytes = getEncodingKey(_pageNumber);
+        byte[] blockBytes = getEncodingKey(pageNumber);
 
         CTKeyData keyData = encryptDesc.getKeyData();
         byte[] iv = cryptDeriveIV(blockBytes, keyData.getSaltValue(), (int) keyData.getBlockSize());
         return new ParametersWithIV(new KeyParameter(keyValue), iv);
     }
 
-    private byte[] decryptVerifierHashInput(byte[] _pwdBytes) {
+    private byte[] decryptVerifierHashInput(byte[] pwdBytes) {
         // OC: 2.3.4.13 (part 1)
-        byte[] key = cryptDeriveKey(_pwdBytes, ENC_VERIFIER_INPUT_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
+        byte[] key = cryptDeriveKey(pwdBytes, ENC_VERIFIER_INPUT_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
 
         return blockDecryptBytes(key, pwdKeyEnc.getSaltValue(), pwdKeyEnc.getEncryptedVerifierHashInput());
     }
 
-    private byte[] decryptVerifierHashValue(byte[] _pwdBytes) {
+    private byte[] decryptVerifierHashValue(byte[] pwdBytes) {
         // OC: 2.3.4.13 (part 2)
-        byte[] key = cryptDeriveKey(_pwdBytes, ENC_VERIFIER_VALUE_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
+        byte[] key = cryptDeriveKey(pwdBytes, ENC_VERIFIER_VALUE_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
 
         return blockDecryptBytes(key, pwdKeyEnc.getSaltValue(), pwdKeyEnc.getEncryptedVerifierHashValue());
     }
 
-    private byte[] decryptKeyValue(byte[] _pwdBytes) {
+    private byte[] decryptKeyValue(byte[] pwdBytes) {
         // OC: 2.3.4.13 (part 3)
-        byte[] key = cryptDeriveKey(_pwdBytes, ENC_VALUE_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
+        byte[] key = cryptDeriveKey(pwdBytes, ENC_VALUE_BLOCK, pwdKeyEnc.getSaltValue(), (int) pwdKeyEnc.getSpinCount(), bits2bytes((int) pwdKeyEnc.getKeyBits()));
 
         return blockDecryptBytes(key, pwdKeyEnc.getSaltValue(), pwdKeyEnc.getEncryptedKeyValue());
     }
 
-    private byte[] cryptDeriveKey(byte[] _pwdBytes, byte[] _blockBytes, byte[] _salt, int _iterations, int _keyByteLen) {
+    private byte[] cryptDeriveKey(byte[] pwdBytes, byte[] blockBytes, byte[] salt, int iterations, int keyByteLen) {
         Digest digest = getDigest();
 
         // OC: 2.3.4.11
-        byte[] baseHash = hash(digest, _salt, _pwdBytes);
+        byte[] baseHash = hash(digest, salt, pwdBytes);
 
-        byte[] iterHash = iterateHash(baseHash, _iterations);
+        byte[] iterHash = iterateHash(baseHash, iterations);
 
-        byte[] finalHash = hash(digest, iterHash, _blockBytes);
+        byte[] finalHash = hash(digest, iterHash, blockBytes);
 
-        return fixToLength(finalHash, _keyByteLen, 0x36);
+        return fixToLength(finalHash, keyByteLen, 0x36);
     }
 
-    private byte[] cryptDeriveIV(byte[] _blockBytes, byte[] _salt, int _keyByteLen) {
+    private byte[] cryptDeriveIV(byte[] blockBytes, byte[] salt, int keyByteLen) {
         // OC: 2.3.4.12
-        byte[] ivBytes = _blockBytes != null ? hash(getDigest(), _salt, _blockBytes) : _salt;
+        byte[] ivBytes = blockBytes != null ? hash(getDigest(), salt, blockBytes) : salt;
 
-        return fixToLength(ivBytes, _keyByteLen, 0x36);
+        return fixToLength(ivBytes, keyByteLen, 0x36);
     }
 
 }

@@ -56,31 +56,31 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
     /**
      * Creates a new handler for the given page channel.
      *
-     * @param _channel the page channel of the database being read or written
-     * @param _encodingKey the database specific encoding key, may be {@code null} if the encryption
+     * @param channel the page channel of the database being read or written
+     * @param encodingKey the database specific encoding key, may be {@code null} if the encryption
      *            scheme does not use one
      */
-    protected BaseCryptCodecHandler(PageChannel _channel, byte[] _encodingKey) {
-        channel = _channel;
-        encodingKey = _encodingKey;
+    protected BaseCryptCodecHandler(PageChannel channel, byte[] encodingKey) {
+        this.channel = channel;
+        this.encodingKey = encodingKey;
     }
 
     /**
      * Returns the (cached) cipher parameters for the given page.
      *
-     * @param _pageNumber the database page number
+     * @param pageNumber the database page number
      * @return the cipher parameters to use for the given page
      */
-    protected CipherParameters getCipherParams(int _pageNumber) {
+    protected CipherParameters getCipherParams(int pageNumber) {
         if (paramCache == null) {
             paramCache = new KeyCache<CipherParameters>() {
                 @Override
-                protected CipherParameters computeKey(int _pageNum) {
-                    return computeCipherParams(_pageNum);
+                protected CipherParameters computeKey(int pageNum) {
+                    return computeCipherParams(pageNum);
                 }
             };
         }
-        return paramCache.get(_pageNumber);
+        return paramCache.get(pageNumber);
     }
 
     /**
@@ -139,13 +139,13 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
     /**
      * Decrypts the given buffer in place using a stream cipher.
      *
-     * @param _buffer the page buffer to decrypt, decrypted in place
-     * @param _pageNumber the number of the page contained in the buffer
+     * @param buffer the page buffer to decrypt, decrypted in place
+     * @param pageNumber the number of the page contained in the buffer
      */
-    protected void streamDecrypt(ByteBuffer _buffer, int _pageNumber) {
-        StreamCipher cipher = decryptInit(getStreamCipher(), getCipherParams(_pageNumber));
+    protected void streamDecrypt(ByteBuffer buffer, int pageNumber) {
+        StreamCipher cipher = decryptInit(getStreamCipher(), getCipherParams(pageNumber));
 
-        byte[] array = _buffer.array();
+        byte[] array = buffer.array();
         cipher.processBytes(array, 0, array.length, array, 0);
     }
 
@@ -154,40 +154,40 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * buffer.  Encryption always starts at offset 0 of the page so that the cipher stream stays
      * aligned with the page contents, hence the given page offset is not used to skip any input.
      *
-     * @param _buffer the page buffer to encrypt
-     * @param _pageNumber the number of the page contained in the buffer
-     * @param _pageOffset the offset within the page at which the modified data starts
+     * @param buffer the page buffer to encrypt
+     * @param pageNumber the number of the page contained in the buffer
+     * @param pageOffset the offset within the page at which the modified data starts
      * @return a temporary buffer holding the encrypted page
      */
-    protected ByteBuffer streamEncrypt(ByteBuffer _buffer, int _pageNumber, int _pageOffset) {
-        StreamCipher cipher = encryptInit(getStreamCipher(), getCipherParams(_pageNumber));
+    protected ByteBuffer streamEncrypt(ByteBuffer buffer, int pageNumber, int pageOffset) {
+        StreamCipher cipher = encryptInit(getStreamCipher(), getCipherParams(pageNumber));
 
         // note, we always start encoding at offset 0 so that we apply the cipher
         // to the correct part of the stream. however, we can stop when we get to
         // the limit.
-        int limit = _buffer.limit();
+        int limit = buffer.limit();
         ByteBuffer encodeBuf = getTempBuffer();
-        cipher.processBytes(_buffer.array(), 0, limit, encodeBuf.array(), 0);
+        cipher.processBytes(buffer.array(), 0, limit, encodeBuf.array(), 0);
         return encodeBuf;
     }
 
     /**
      * Decrypts the given buffer using a block cipher.
      *
-     * @param _inPage the buffer holding the encrypted page
-     * @param _outPage the buffer receiving the decrypted page
-     * @param _pageNumber the number of the page contained in the buffer
+     * @param inPage the buffer holding the encrypted page
+     * @param outPage the buffer receiving the decrypted page
+     * @param pageNumber the number of the page contained in the buffer
      */
-    protected void blockDecrypt(ByteBuffer _inPage, ByteBuffer _outPage, int _pageNumber) {
-        BufferedBlockCipher cipher = decryptInit(getBlockCipher(), getCipherParams(_pageNumber));
+    protected void blockDecrypt(ByteBuffer inPage, ByteBuffer outPage, int pageNumber) {
+        BufferedBlockCipher cipher = decryptInit(getBlockCipher(), getCipherParams(pageNumber));
 
         try {
-            byte[] inArray = _inPage.array();
+            byte[] inArray = inPage.array();
             int inLen = inArray.length;
-            byte[] outArray = _outPage.array();
+            byte[] outArray = outPage.array();
             processBytesFully(cipher, inArray, fill(outArray, 0), inLen);
-        } catch (InvalidCipherTextException _ex) {
-            throw new IllegalStateException(_ex);
+        } catch (InvalidCipherTextException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 
@@ -208,8 +208,8 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
             ByteBuffer encodeBuf = getTempBuffer();
             processBytesFully(cipher, inArray, fill(encodeBuf.array(), 0), inLen);
             return encodeBuf;
-        } catch (InvalidCipherTextException _ex) {
-            throw new IllegalStateException(_ex);
+        } catch (InvalidCipherTextException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 
@@ -269,29 +269,29 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
     /**
      * Decrypts the given bytes using a stream cipher into a new byte[].
      *
-     * @param _cipher the initialized stream cipher
-     * @param _encBytes the encrypted bytes
+     * @param cipher the initialized stream cipher
+     * @param encBytes the encrypted bytes
      * @return a new array with the decrypted bytes
      */
-    protected static byte[] decryptBytes(StreamCipher _cipher, byte[] _encBytes) {
-        byte[] bytes = new byte[_encBytes.length];
-        _cipher.processBytes(_encBytes, 0, _encBytes.length, bytes, 0);
+    protected static byte[] decryptBytes(StreamCipher cipher, byte[] encBytes) {
+        byte[] bytes = new byte[encBytes.length];
+        cipher.processBytes(encBytes, 0, encBytes.length, bytes, 0);
         return bytes;
     }
 
     /**
      * Decrypts the given bytes using a block cipher into a new byte[].
      *
-     * @param _cipher the initialized block cipher
-     * @param _encBytes the encrypted bytes
+     * @param cipher the initialized block cipher
+     * @param encBytes the encrypted bytes
      * @return a new array with the decrypted bytes
      */
-    protected static byte[] decryptBytes(BufferedBlockCipher _cipher, byte[] _encBytes) {
+    protected static byte[] decryptBytes(BufferedBlockCipher cipher, byte[] encBytes) {
         try {
-            int inLen = _encBytes.length;
-            return processBytesFully(_cipher, _encBytes, new byte[inLen], inLen);
-        } catch (InvalidCipherTextException _ex) {
-            throw new IllegalStateException(_ex);
+            int inLen = encBytes.length;
+            return processBytesFully(cipher, encBytes, new byte[inLen], inLen);
+        } catch (InvalidCipherTextException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 
@@ -386,28 +386,28 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
      * Hashes the given bytes1 and bytes2 using the given digest and returns the
      * hash fixed to the given length.
      *
-     * @param _digest the digest to use
-     * @param _bytes1 the first bytes to hash
-     * @param _bytes2 the second bytes to hash, may be {@code null}
-     * @param _resultLen the desired length of the result, {@code 0} for the natural digest length
+     * @param digest the digest to use
+     * @param bytes1 the first bytes to hash
+     * @param bytes2 the second bytes to hash, may be {@code null}
+     * @param resultLen the desired length of the result, {@code 0} for the natural digest length
      * @return the hash value
      */
-    public static byte[] hash(Digest _digest, byte[] _bytes1, byte[] _bytes2, int _resultLen) {
-        _digest.reset();
+    public static byte[] hash(Digest digest, byte[] bytes1, byte[] bytes2, int resultLen) {
+        digest.reset();
 
-        _digest.update(_bytes1, 0, _bytes1.length);
+        digest.update(bytes1, 0, bytes1.length);
 
-        if (_bytes2 != null) {
-            _digest.update(_bytes2, 0, _bytes2.length);
+        if (bytes2 != null) {
+            digest.update(bytes2, 0, bytes2.length);
         }
 
         // Get digest value
-        byte[] digestBytes = new byte[_digest.getDigestSize()];
-        _digest.doFinal(digestBytes, 0);
+        byte[] digestBytes = new byte[digest.getDigestSize()];
+        digest.doFinal(digestBytes, 0);
 
         // adjust to desired length
-        if (_resultLen > 0) {
-            digestBytes = fixToLength(digestBytes, _resultLen);
+        if (resultLen > 0) {
+            digestBytes = fixToLength(digestBytes, resultLen);
         }
 
         return digestBytes;
@@ -416,85 +416,85 @@ public abstract class BaseCryptCodecHandler implements CodecHandler {
     /**
      * Returns a byte array of the given length, truncating or padding the given byte array as necessary.
      *
-     * @param _bytes the source bytes
-     * @param _len the desired length
+     * @param bytes the source bytes
+     * @param len the desired length
      * @return a byte array of the given length, truncating or padding the given
      * byte array as necessary.
      */
-    public static byte[] fixToLength(byte[] _bytes, int _len) {
-        return fixToLength(_bytes, _len, 0);
+    public static byte[] fixToLength(byte[] bytes, int len) {
+        return fixToLength(bytes, len, 0);
     }
 
     /**
      * Returns a byte array of the given length, truncating or padding the given byte array as necessary using the given
      * padByte.
      *
-     * @param _bytes the source bytes
-     * @param _len the desired length
-     * @param _padByte the byte value used for padding
+     * @param bytes the source bytes
+     * @param len the desired length
+     * @param padByte the byte value used for padding
      * @return a byte array of the given length, truncating or padding the given
      * byte array as necessary using the given padByte.
      */
     @SuppressWarnings("PMD.ParameterAssignment")
-    public static byte[] fixToLength(byte[] _bytes, int _len, int _padByte) {
-        int byteLen = _bytes.length;
-        if (byteLen != _len) {
-            _bytes = ByteUtil.copyOf(_bytes, _len);
-            if (byteLen < _len) {
-                Arrays.fill(_bytes, byteLen, _len, (byte) _padByte);
+    public static byte[] fixToLength(byte[] bytes, int len, int padByte) {
+        int byteLen = bytes.length;
+        if (byteLen != len) {
+            bytes = ByteUtil.copyOf(bytes, len);
+            if (byteLen < len) {
+                Arrays.fill(bytes, byteLen, len, (byte) padByte);
             }
         }
-        return _bytes;
+        return bytes;
     }
 
     /**
      * Returns a new ByteBuffer wrapping the given bytes with the appropriate byte order.
      *
-     * @param _bytes the bytes to wrap
+     * @param bytes the bytes to wrap
      * @return a new ByteBuffer wrapping the given bytes with the appropriate
      *         byte order
      */
-    public static ByteBuffer wrap(byte[] _bytes) {
-        return ByteBuffer.wrap(_bytes).order(PageChannel.DEFAULT_BYTE_ORDER);
+    public static ByteBuffer wrap(byte[] bytes) {
+        return ByteBuffer.wrap(bytes).order(PageChannel.DEFAULT_BYTE_ORDER);
     }
 
     /**
      * Fills the given array with the given value and returns it.
      *
-     * @param _bytes the array to fill
-     * @param _value the value written to every position of the array
+     * @param bytes the array to fill
+     * @param value the value written to every position of the array
      * @return the given array
      */
-    public static byte[] fill(byte[] _bytes, int _value) {
-        Arrays.fill(_bytes, (byte) _value);
-        return _bytes;
+    public static byte[] fill(byte[] bytes, int value) {
+        Arrays.fill(bytes, (byte) value);
+        return bytes;
     }
 
     /**
      * Processes all the bytes for the given block cipher.
      *
-     * @param _cipher the initialized block cipher
-     * @param _inArray the input bytes
-     * @param _outArray the array receiving the processed bytes
-     * @param _inLen the number of input bytes to process
+     * @param cipher the initialized block cipher
+     * @param inArray the input bytes
+     * @param outArray the array receiving the processed bytes
+     * @param inLen the number of input bytes to process
      * @return the given output array
      * @throws InvalidCipherTextException if the cipher could not finalize the data
      */
-    protected static byte[] processBytesFully(BufferedBlockCipher _cipher, byte[] _inArray, byte[] _outArray, int _inLen) throws InvalidCipherTextException {
-        int outLen = _cipher.processBytes(_inArray, 0, _inLen, _outArray, 0);
-        _cipher.doFinal(_outArray, outLen);
-        return _outArray;
+    protected static byte[] processBytesFully(BufferedBlockCipher cipher, byte[] inArray, byte[] outArray, int inLen) throws InvalidCipherTextException {
+        int outLen = cipher.processBytes(inArray, 0, inLen, outArray, 0);
+        cipher.doFinal(outArray, outLen);
+        return outArray;
     }
 
     /**
      * Returns {@code true} if the given bytes are all 0, {@code false} otherwise.
      *
-     * @param _key the key bytes to test
+     * @param key the key bytes to test
      * @return {@code true} if the given bytes are all 0, {@code false}
      *         otherwise
      */
-    protected static boolean isBlankKey(byte[] _key) {
-        for (byte byteVal : _key) {
+    protected static boolean isBlankKey(byte[] key) {
+        for (byte byteVal : key) {
             if (byteVal != 0) {
                 return false;
             }

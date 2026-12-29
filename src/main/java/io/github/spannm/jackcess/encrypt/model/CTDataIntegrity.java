@@ -45,12 +45,12 @@ public class CTDataIntegrity {
     /**
      * Sets the value of the encryptedHmacKey property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setEncryptedHmacKey(byte[] _value) {
-        this.encryptedHmacKey = _value;
+    public void setEncryptedHmacKey(byte[] value) {
+        this.encryptedHmacKey = value;
     }
 
     /**
@@ -67,10 +67,10 @@ public class CTDataIntegrity {
     /**
      * Sets the value of the encryptedHmacValue property.
      *
-     * @param _value allowed object is byte[]
+     * @param value allowed object is byte[]
      */
-    public void setEncryptedHmacValue(byte[] _value) {
-        this.encryptedHmacValue = _value;
+    public void setEncryptedHmacValue(byte[] value) {
+        this.encryptedHmacValue = value;
     }
 
 }

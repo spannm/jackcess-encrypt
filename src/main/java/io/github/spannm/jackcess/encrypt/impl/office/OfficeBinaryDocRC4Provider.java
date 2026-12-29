@@ -24,22 +24,22 @@ public final class OfficeBinaryDocRC4Provider extends StreamCipherProvider {
     /**
      * Creates a new provider reading its configuration from the given encryption info buffer.
      *
-     * @param _channel the page channel of the database being opened
-     * @param _encodingKey the encoding key read from the database header
-     * @param _encProvBuf buffer positioned at the encryption provider info
-     * @param _password the password bytes (UTF-16LE encoded)
+     * @param channel the page channel of the database being opened
+     * @param encodingKey the encoding key read from the database header
+     * @param encProvBuf buffer positioned at the encryption provider info
+     * @param password the password bytes (UTF-16LE encoded)
      */
-    public OfficeBinaryDocRC4Provider(PageChannel _channel, byte[] _encodingKey, ByteBuffer _encProvBuf, byte[] _password) {
-        super(_channel, _encodingKey);
+    public OfficeBinaryDocRC4Provider(PageChannel channel, byte[] encodingKey, ByteBuffer encProvBuf, byte[] password) {
+        super(channel, encodingKey);
 
         // OC: 2.3.6.1
         byte[] salt = new byte[16];
-        _encProvBuf.get(salt);
-        _encProvBuf.get(encVerifier);
-        _encProvBuf.get(encVerifierHash);
+        encProvBuf.get(salt);
+        encProvBuf.get(encVerifier);
+        encProvBuf.get(encVerifierHash);
 
         // OC: 2.3.6.2 (Part 1)
-        byte[] fillHash = ByteUtil.concat(hash(getDigest(), _password, 5), salt);
+        byte[] fillHash = ByteUtil.concat(hash(getDigest(), password, 5), salt);
         byte[] intBuf = new byte[336];
         for (int i = 0; i < intBuf.length; i += fillHash.length) {
             System.arraycopy(fillHash, 0, intBuf, i, fillHash.length);
@@ -66,19 +66,19 @@ public final class OfficeBinaryDocRC4Provider extends StreamCipherProvider {
     }
 
     @Override
-    protected KeyParameter computeCipherParams(int _pageNumber) {
+    protected KeyParameter computeCipherParams(int pageNumber) {
         // when actually decrypting pages, we incorporate the "encoding key"
-        return computeEncryptionKey(getEncodingKey(_pageNumber));
+        return computeEncryptionKey(getEncodingKey(pageNumber));
     }
 
-    private KeyParameter computeEncryptionKey(byte[] _blockBytes) {
+    private KeyParameter computeEncryptionKey(byte[] blockBytes) {
         // OC: 2.3.6.2 (Part 2)
-        byte[] encKey = hash(getDigest(), baseHash, _blockBytes, bits2bytes(128));
+        byte[] encKey = hash(getDigest(), baseHash, blockBytes, bits2bytes(128));
         return new KeyParameter(encKey);
     }
 
     @Override
-    protected boolean verifyPassword(byte[] _password) {
+    protected boolean verifyPassword(byte[] password) {
 
         StreamCipher cipher = decryptInit(getStreamCipher(), computeEncryptionKey(int2bytes(0)));
 

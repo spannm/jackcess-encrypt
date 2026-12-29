@@ -27,21 +27,21 @@ public enum STCertificateKeyEncryptorUri {
 
     private final String value;
 
-    STCertificateKeyEncryptorUri(String _v) {
-        value = _v;
+    STCertificateKeyEncryptorUri(String v) {
+        value = v;
     }
 
     public String value() {
         return value;
     }
 
-    public static STCertificateKeyEncryptorUri fromValue(String _v) {
+    public static STCertificateKeyEncryptorUri fromValue(String v) {
         for (STCertificateKeyEncryptorUri c : values()) {
-            if (c.value.equals(_v)) {
+            if (c.value.equals(v)) {
                 return c;
             }
         }
-        throw new IllegalArgumentException(_v);
+        throw new IllegalArgumentException(v);
     }
 
 }

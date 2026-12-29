@@ -46,12 +46,12 @@ public class CTCertificateKeyEncryptor {
     /**
      * Sets the value of the encryptedKeyValue property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setEncryptedKeyValue(byte[] _value) {
-        this.encryptedKeyValue = _value;
+    public void setEncryptedKeyValue(byte[] value) {
+        this.encryptedKeyValue = value;
     }
 
     /**
@@ -68,12 +68,12 @@ public class CTCertificateKeyEncryptor {
     /**
      * Sets the value of the x509Certificate property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setX509Certificate(byte[] _value) {
-        this.x509Certificate = _value;
+    public void setX509Certificate(byte[] value) {
+        this.x509Certificate = value;
     }
 
     /**
@@ -90,12 +90,12 @@ public class CTCertificateKeyEncryptor {
     /**
      * Sets the value of the certVerifier property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setCertVerifier(byte[] _value) {
-        this.certVerifier = _value;
+    public void setCertVerifier(byte[] value) {
+        this.certVerifier = value;
     }
 
 }

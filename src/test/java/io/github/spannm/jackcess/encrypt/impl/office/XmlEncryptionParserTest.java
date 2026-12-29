@@ -57,51 +57,51 @@ final class XmlEncryptionParserTest {
         }
 
         @Override
-        public void setAttribute(String _name, Object _value) {
-            throw new IllegalArgumentException(_name + "=" + _value);
+        public void setAttribute(String name, Object value) {
+            throw new IllegalArgumentException(name + "=" + value);
         }
 
         @Override
-        public Object getAttribute(String _name) {
-            return delegate.getAttribute(_name);
+        public Object getAttribute(String name) {
+            return delegate.getAttribute(name);
         }
 
         @Override
-        public void setFeature(String _name, boolean _value) throws ParserConfigurationException {
-            if (XMLConstants.FEATURE_SECURE_PROCESSING.equals(_name)) {
-                throw new ParserConfigurationException(_name);
+        public void setFeature(String name, boolean value) throws ParserConfigurationException {
+            if (XMLConstants.FEATURE_SECURE_PROCESSING.equals(name)) {
+                throw new ParserConfigurationException(name);
             }
-            delegate.setFeature(_name, _value);
+            delegate.setFeature(name, value);
         }
 
         @Override
-        public boolean getFeature(String _name) throws ParserConfigurationException {
-            return delegate.getFeature(_name);
+        public boolean getFeature(String name) throws ParserConfigurationException {
+            return delegate.getFeature(name);
         }
 
         @Override
-        public void setXIncludeAware(boolean _state) {
-            throw new UnsupportedOperationException("setXIncludeAware(" + _state + ")");
+        public void setXIncludeAware(boolean state) {
+            throw new UnsupportedOperationException("setXIncludeAware(" + state + ")");
         }
 
         @Override
-        public void setExpandEntityReferences(boolean _expandEntityRef) {
-            delegate.setExpandEntityReferences(_expandEntityRef);
+        public void setExpandEntityReferences(boolean expandEntityRef) {
+            delegate.setExpandEntityReferences(expandEntityRef);
         }
 
         @Override
-        public void setIgnoringComments(boolean _ignoreComments) {
-            delegate.setIgnoringComments(_ignoreComments);
+        public void setIgnoringComments(boolean ignoreComments) {
+            delegate.setIgnoringComments(ignoreComments);
         }
 
         @Override
-        public void setCoalescing(boolean _coalescing) {
-            delegate.setCoalescing(_coalescing);
+        public void setCoalescing(boolean coalescing) {
+            delegate.setCoalescing(coalescing);
         }
 
         @Override
-        public void setNamespaceAware(boolean _awareness) {
-            delegate.setNamespaceAware(_awareness);
+        public void setNamespaceAware(boolean awareness) {
+            delegate.setNamespaceAware(awareness);
         }
     }
 }

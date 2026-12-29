@@ -52,39 +52,39 @@ public class CryptCodecProvider implements CodecProvider, PasswordCallback {
     /**
      * Creates a new provider with the given password.
      *
-     * @param _password the password to use when opening an encrypted database, may be {@code null}
+     * @param password the password to use when opening an encrypted database, may be {@code null}
      */
-    public CryptCodecProvider(String _password) {
-        this(_password, null);
+    public CryptCodecProvider(String password) {
+        this(password, null);
     }
 
     /**
      * Creates a new provider which retrieves the password from the given callback on demand.
      *
-     * @param _callback the callback invoked when a password is actually required, may be {@code null}
+     * @param callback the callback invoked when a password is actually required, may be {@code null}
      */
-    public CryptCodecProvider(PasswordCallback _callback) {
-        this(null, _callback);
+    public CryptCodecProvider(PasswordCallback callback) {
+        this(null, callback);
     }
 
     /**
      * Creates a new provider which retrieves the password from the given supplier on demand.
      *
-     * @param _callback the supplier invoked when a password is actually required, may be {@code null}
+     * @param callback the supplier invoked when a password is actually required, may be {@code null}
      */
-    public CryptCodecProvider(Supplier<String> _callback) {
-        this(null, _callback);
+    public CryptCodecProvider(Supplier<String> callback) {
+        this(null, callback);
     }
 
     /**
      * Creates a new provider with the given password and password supplier.
      *
-     * @param _password the password to use when opening an encrypted database, may be {@code null}
-     * @param _callback the supplier invoked when a password is actually required, may be {@code null}
+     * @param password the password to use when opening an encrypted database, may be {@code null}
+     * @param callback the supplier invoked when a password is actually required, may be {@code null}
      */
-    protected CryptCodecProvider(String _password, Supplier<String> _callback) {
-        password = _password;
-        callback = _callback;
+    protected CryptCodecProvider(String password, Supplier<String> callback) {
+        this.password = password;
+        this.callback = callback;
     }
 
     /**
@@ -101,10 +101,10 @@ public class CryptCodecProvider implements CodecProvider, PasswordCallback {
     /**
      * Sets the password used when opening an encrypted database.
      *
-     * @param _newPassword the new password, may be {@code null}
+     * @param newPassword the new password, may be {@code null}
      */
-    public void setPassword(String _newPassword) {
-        password = _newPassword;
+    public void setPassword(String newPassword) {
+        password = newPassword;
     }
 
     /**

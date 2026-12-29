@@ -60,17 +60,17 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
 
     private final byte[]     baseHash;
 
-    MSISAMCryptCodecHandler(PageChannel _channel, String _password, Charset _charset, ByteBuffer _buffer) {
-        super(_channel, null);
+    MSISAMCryptCodecHandler(PageChannel channel, String password, Charset charset, ByteBuffer buffer) {
+        super(channel, null);
 
-        byte[] salt = ByteUtil.getBytes(_buffer, SALT_OFFSET, 8);
+        byte[] salt = ByteUtil.getBytes(buffer, SALT_OFFSET, 8);
 
         // create decryption key parts
-        byte[] pwdDigest = createPasswordDigest(_buffer, _password, _charset);
+        byte[] pwdDigest = createPasswordDigest(buffer, password, charset);
         byte[] baseSalt = ByteUtil.copyOf(salt, SALT_LENGTH);
 
         // check password hash using decryption of a known sequence
-        verifyPassword(_buffer, ByteUtil.concat(pwdDigest, salt), baseSalt);
+        verifyPassword(buffer, ByteUtil.concat(pwdDigest, salt), baseSalt);
 
         // create final key
         baseHash = ByteUtil.concat(pwdDigest, baseSalt);
@@ -81,23 +81,23 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
      * encryption the password is retrieved from the given supplier and verified; older files use
      * jet-style encryption with a key computed from the database header and require no password.
      *
-     * @param _callback supplier invoked if a password is required
-     * @param _channel the page channel of the database being opened
-     * @param _charset the charset of the database being opened
+     * @param callback supplier invoked if a password is required
+     * @param channel the page channel of the database being opened
+     * @param charset the charset of the database being opened
      * @return a handler for the database
      * @throws IOException if the database header could not be read
      * @throws io.github.spannm.jackcess.encrypt.InvalidCredentialsException if the given password
      *             is not correct
      */
-    public static CodecHandler create(Supplier<String> _callback, PageChannel _channel, Charset _charset) throws IOException {
-        ByteBuffer buffer = readHeaderPage(_channel);
+    public static CodecHandler create(Supplier<String> callback, PageChannel channel, Charset charset) throws IOException {
+        ByteBuffer buffer = readHeaderPage(channel);
 
         if ((buffer.get(ENCRYPTION_FLAGS_OFFSET) & NEW_ENCRYPTION) != 0) {
-            return new MSISAMCryptCodecHandler(_channel, _callback.get(), _charset, buffer);
+            return new MSISAMCryptCodecHandler(channel, callback.get(), charset, buffer);
         }
 
         // old MSISAM dbs use jet-style encryption w/ a different key
-        return new JetCryptCodecHandler(_channel, getOldDecryptionKey(buffer, _channel.getFormat())) {
+        return new JetCryptCodecHandler(channel, getOldDecryptionKey(buffer, channel.getFormat())) {
             @Override
             protected int getMaxEncodedPage() {
                 return MSISAM_MAX_ENCRYPTED_PAGE;
@@ -106,8 +106,8 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
     }
 
     @Override
-    protected KeyParameter computeCipherParams(int _pageNumber) {
-        return new KeyParameter(applyPageNumber(baseHash, PASSWORD_DIGEST_LENGTH, _pageNumber));
+    protected KeyParameter computeCipherParams(int pageNumber) {
+        return new KeyParameter(applyPageNumber(baseHash, PASSWORD_DIGEST_LENGTH, pageNumber));
     }
 
     @Override
@@ -115,10 +115,10 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
         return MSISAM_MAX_ENCRYPTED_PAGE;
     }
 
-    private void verifyPassword(ByteBuffer _buffer, byte[] _testEncodingKey, byte[] _testBytes) {
-        StreamCipher engine = decryptInit(getStreamCipher(), new KeyParameter(_testEncodingKey));
+    private void verifyPassword(ByteBuffer buffer, byte[] testEncodingKey, byte[] testBytes) {
+        StreamCipher engine = decryptInit(getStreamCipher(), new KeyParameter(testEncodingKey));
 
-        byte[] encrypted4BytesCheck = getPasswordTestBytes(_buffer);
+        byte[] encrypted4BytesCheck = getPasswordTestBytes(buffer);
         if (isBlankKey(encrypted4BytesCheck)) {
             // no password?
             return;
@@ -126,18 +126,18 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
 
         byte[] decrypted4BytesCheck = decryptBytes(engine, encrypted4BytesCheck);
 
-        if (!Arrays.equals(decrypted4BytesCheck, _testBytes)) {
+        if (!Arrays.equals(decrypted4BytesCheck, testBytes)) {
             throw new InvalidCredentialsException("Incorrect password provided");
         }
     }
 
-    private static byte[] createPasswordDigest(ByteBuffer _buffer, String _password, Charset _charset) {
-        Digest digest = (_buffer.get(ENCRYPTION_FLAGS_OFFSET) & USE_SHA1) == 0 ? new MD5Digest() : new SHA1Digest();
+    private static byte[] createPasswordDigest(ByteBuffer buffer, String password, Charset charset) {
+        Digest digest = (buffer.get(ENCRYPTION_FLAGS_OFFSET) & USE_SHA1) == 0 ? new MD5Digest() : new SHA1Digest();
 
         byte[] passwordBytes = new byte[PASSWORD_LENGTH];
 
-        if (_password != null) {
-            ByteBuffer bb = ColumnImpl.encodeUncompressedText(_password.toUpperCase(Locale.getDefault()), _charset);
+        if (password != null) {
+            ByteBuffer bb = ColumnImpl.encodeUncompressedText(password.toUpperCase(Locale.getDefault()), charset);
             bb.get(passwordBytes, 0, Math.min(passwordBytes.length, bb.remaining()));
         }
 
@@ -145,17 +145,17 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
         return hash(digest, passwordBytes, PASSWORD_DIGEST_LENGTH);
     }
 
-    private static byte[] getOldDecryptionKey(ByteBuffer _buffer, JetFormat _format) {
-        byte[] encodingKey = ByteUtil.getBytes(_buffer, SALT_OFFSET, JetCryptCodecHandler.ENCODING_KEY_LENGTH);
+    private static byte[] getOldDecryptionKey(ByteBuffer buffer, JetFormat format) {
+        byte[] encodingKey = ByteUtil.getBytes(buffer, SALT_OFFSET, JetCryptCodecHandler.ENCODING_KEY_LENGTH);
 
         // Hash the salt. Step 1.
-        final byte[] fullHashData = ByteUtil.getBytes(_buffer, _format.OFFSET_PASSWORD, _format.SIZE_PASSWORD * 2);
+        final byte[] fullHashData = ByteUtil.getBytes(buffer, format.OFFSET_PASSWORD, format.SIZE_PASSWORD * 2);
 
         // apply additional mask to header data
-        byte[] pwdMask = DatabaseImpl.getPasswordMask(_buffer, _format);
+        byte[] pwdMask = DatabaseImpl.getPasswordMask(buffer, format);
         if (pwdMask != null) {
 
-            for (int i = 0; i < _format.SIZE_PASSWORD; ++i) {
+            for (int i = 0; i < format.SIZE_PASSWORD; ++i) {
                 fullHashData[i] ^= pwdMask[i % pwdMask.length];
             }
             int trailingOffset = fullHashData.length - TRAILING_PWD_LEN;
@@ -164,33 +164,33 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
             }
         }
 
-        final byte[] hashData = new byte[_format.SIZE_PASSWORD];
+        final byte[] hashData = new byte[format.SIZE_PASSWORD];
 
-        for (int pos = 0; pos < _format.SIZE_PASSWORD; pos++) {
+        for (int pos = 0; pos < format.SIZE_PASSWORD; pos++) {
             hashData[pos] = fullHashData[pos * 2];
         }
 
         hashSalt(encodingKey, hashData);
 
         // Hash the salt. Step 2
-        byte[] jetHeader = ByteUtil.getBytes(_buffer, JetFormat.OFFSET_ENGINE_NAME, JetFormat.LENGTH_ENGINE_NAME);
+        byte[] jetHeader = ByteUtil.getBytes(buffer, JetFormat.OFFSET_ENGINE_NAME, JetFormat.LENGTH_ENGINE_NAME);
         hashSalt(encodingKey, jetHeader);
 
         return encodingKey;
     }
 
-    private static byte[] getPasswordTestBytes(ByteBuffer _buffer) {
-        int cryptCheckOffset = ByteUtil.getUnsignedByte(_buffer, SALT_OFFSET);
-        return ByteUtil.getBytes(_buffer, CRYPT_CHECK_START + cryptCheckOffset, 4);
+    private static byte[] getPasswordTestBytes(ByteBuffer buffer) {
+        int cryptCheckOffset = ByteUtil.getUnsignedByte(buffer, SALT_OFFSET);
+        return ByteUtil.getBytes(buffer, CRYPT_CHECK_START + cryptCheckOffset, 4);
     }
 
-    private static void hashSalt(byte[] _salt, byte[] _hashData) {
-        ByteBuffer bb = wrap(_salt);
+    private static void hashSalt(byte[] salt, byte[] hashData) {
+        ByteBuffer bb = wrap(salt);
 
         int hash = bb.getInt();
 
-        for (int pos = 0; pos < _hashData.length; pos++) {
-            int tmp = _hashData[pos] & 0xFF;
+        for (int pos = 0; pos < hashData.length; pos++) {
+            int tmp = hashData[pos] & 0xFF;
             tmp <<= pos % 0x18;
             hash ^= tmp;
         }

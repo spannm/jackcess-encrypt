@@ -201,12 +201,12 @@ public class CTPasswordKeyEncryptor {
     /**
      * Sets the value of the saltValue property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setSaltValue(byte[] _value) {
-        this.saltValue = _value;
+    public void setSaltValue(byte[] value) {
+        this.saltValue = value;
     }
 
     /**
@@ -221,8 +221,8 @@ public class CTPasswordKeyEncryptor {
      * Sets the value of the spinCount property.
      *
      */
-    public void setSpinCount(long _value) {
-        this.spinCount = _value;
+    public void setSpinCount(long value) {
+        this.spinCount = value;
     }
 
     /**
@@ -239,12 +239,12 @@ public class CTPasswordKeyEncryptor {
     /**
      * Sets the value of the encryptedVerifierHashInput property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setEncryptedVerifierHashInput(byte[] _value) {
-        this.encryptedVerifierHashInput = _value;
+    public void setEncryptedVerifierHashInput(byte[] value) {
+        this.encryptedVerifierHashInput = value;
     }
 
     /**
@@ -261,12 +261,12 @@ public class CTPasswordKeyEncryptor {
     /**
      * Sets the value of the encryptedVerifierHashValue property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setEncryptedVerifierHashValue(byte[] _value) {
-        this.encryptedVerifierHashValue = _value;
+    public void setEncryptedVerifierHashValue(byte[] value) {
+        this.encryptedVerifierHashValue = value;
     }
 
     /**
@@ -283,12 +283,12 @@ public class CTPasswordKeyEncryptor {
     /**
      * Sets the value of the encryptedKeyValue property.
      *
-     * @param _value
+     * @param value
      *     allowed object is
      *     byte[]
      */
-    public void setEncryptedKeyValue(byte[] _value) {
-        this.encryptedKeyValue = _value;
+    public void setEncryptedKeyValue(byte[] value) {
+        this.encryptedKeyValue = value;
     }
 
 }

@@ -38,42 +38,42 @@ public class ECMAStandardEncryptionProvider extends BlockCipherProvider {
     /**
      * Creates a new provider using the standard number of hash iterations.
      *
-     * @param _channel the page channel of the database being opened
-     * @param _encodingKey the encoding key read from the database header
-     * @param _encProvBuf buffer positioned at the encryption provider info
-     * @param _password the password bytes (UTF-16LE encoded)
+     * @param channel the page channel of the database being opened
+     * @param encodingKey the encoding key read from the database header
+     * @param encProvBuf buffer positioned at the encryption provider info
+     * @param password the password bytes (UTF-16LE encoded)
      * @throws IOException if the encryption info could not be read
      */
-    public ECMAStandardEncryptionProvider(PageChannel _channel, byte[] _encodingKey, ByteBuffer _encProvBuf, byte[] _password) throws IOException {
-        this(_channel, _encodingKey, _encProvBuf, _password, HASH_ITERATIONS);
+    public ECMAStandardEncryptionProvider(PageChannel channel, byte[] encodingKey, ByteBuffer encProvBuf, byte[] password) throws IOException {
+        this(channel, encodingKey, encProvBuf, password, HASH_ITERATIONS);
     }
 
     /**
      * Creates a new provider using the given number of hash iterations.
      *
-     * @param _channel the page channel of the database being opened
-     * @param _encodingKey the encoding key read from the database header
-     * @param _encProvBuf buffer positioned at the encryption provider info
-     * @param _password the password bytes (UTF-16LE encoded)
-     * @param _hashIterations the number of key derivation hash iterations
+     * @param channel the page channel of the database being opened
+     * @param encodingKey the encoding key read from the database header
+     * @param encProvBuf buffer positioned at the encryption provider info
+     * @param password the password bytes (UTF-16LE encoded)
+     * @param hashIterations the number of key derivation hash iterations
      * @throws io.github.spannm.jackcess.encrypt.InvalidCryptoConfigurationException if the
      *             encryption info does not describe a valid AES/SHA-1 configuration
      */
-    protected ECMAStandardEncryptionProvider(PageChannel _channel, byte[] _encodingKey, ByteBuffer _encProvBuf, byte[] _password, int _hashIterations) {
-        super(_channel, _encodingKey);
+    protected ECMAStandardEncryptionProvider(PageChannel channel, byte[] encodingKey, ByteBuffer encProvBuf, byte[] password, int hashIterations) {
+        super(channel, encodingKey);
 
-        hashIterations = _hashIterations;
+        this.hashIterations = hashIterations;
 
         // OC: 2.3.4.6
-        header = EncryptionHeader.read(_encProvBuf, VALID_CRYPTO_ALGOS, VALID_HASH_ALGOS);
+        header = EncryptionHeader.read(encProvBuf, VALID_CRYPTO_ALGOS, VALID_HASH_ALGOS);
 
-        verifier = new EncryptionVerifier(_encProvBuf, header.getCryptoAlgorithm());
+        verifier = new EncryptionVerifier(encProvBuf, header.getCryptoAlgorithm());
 
         // OC: 2.3.4.7 (part 1) - deferred to getBaseHash(), computed lazily on
         // first actual use rather than here, since this class is subclassed
         // (NonStandardEncryptionProvider) and calling the overridable getDigest()
         // from the constructor is not safe until the subclass is fully initialized
-        pwdBytes = _password;
+        pwdBytes = password;
         encKeyByteSize = bits2bytes(header.getKeySize());
     }
 
@@ -89,13 +89,13 @@ public class ECMAStandardEncryptionProvider extends BlockCipherProvider {
     }
 
     @Override
-    protected KeyParameter computeCipherParams(int _pageNumber) {
+    protected KeyParameter computeCipherParams(int pageNumber) {
         // when actually decrypting pages, we incorporate the "encoding key"
-        return computeEncryptionKey(getEncodingKey(_pageNumber));
+        return computeEncryptionKey(getEncodingKey(pageNumber));
     }
 
     @Override
-    protected boolean verifyPassword(byte[] _password) {
+    protected boolean verifyPassword(byte[] password) {
 
         // OC: 2.3.4.9
         BufferedBlockCipher cipher = decryptInit(getBlockCipher(), computeEncryptionKey(int2bytes(0)));
@@ -116,30 +116,30 @@ public class ECMAStandardEncryptionProvider extends BlockCipherProvider {
         return baseHash;
     }
 
-    private KeyParameter computeEncryptionKey(byte[] _blockBytes) {
-        byte[] encKey = cryptDeriveKey(getBaseHash(), _blockBytes, encKeyByteSize);
+    private KeyParameter computeEncryptionKey(byte[] blockBytes) {
+        byte[] encKey = cryptDeriveKey(getBaseHash(), blockBytes, encKeyByteSize);
         return new KeyParameter(encKey);
     }
 
-    private byte[] cryptDeriveKey(byte[] _baseHash, byte[] _blockBytes, int _keyByteLen) {
+    private byte[] cryptDeriveKey(byte[] hashBytes, byte[] blockBytes, int keyByteLen) {
         Digest digest = getDigest();
 
         // OC: 2.3.4.7 (after part 1)
-        byte[] iterHash = iterateHash(_baseHash, hashIterations);
+        byte[] iterHash = iterateHash(hashBytes, hashIterations);
 
-        byte[] finalHash = hash(digest, iterHash, _blockBytes);
+        byte[] finalHash = hash(digest, iterHash, blockBytes);
 
         byte[] x1 = hash(digest, genXBytes(finalHash, 0x36));
         byte[] x2 = hash(digest, genXBytes(finalHash, 0x5C));
 
-        return fixToLength(ByteUtil.concat(x1, x2), _keyByteLen);
+        return fixToLength(ByteUtil.concat(x1, x2), keyByteLen);
     }
 
-    private static byte[] genXBytes(byte[] _finalHash, int _code) {
-        byte[] x = fill(new byte[64], _code);
+    private static byte[] genXBytes(byte[] finalHash, int code) {
+        byte[] x = fill(new byte[64], code);
 
-        for (int i = 0; i < _finalHash.length; ++i) {
-            x[i] ^= _finalHash[i];
+        for (int i = 0; i < finalHash.length; ++i) {
+            x[i] ^= finalHash[i];
         }
 
         return x;

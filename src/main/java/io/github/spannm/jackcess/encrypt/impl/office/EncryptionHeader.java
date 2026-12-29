@@ -65,11 +65,11 @@ public class EncryptionHeader {
         private final int keySizeMin;
         private final int keySizeMax;
 
-        CryptoAlgorithm(int _algId, int _encVerifierHashLen, int _keySizeMin, int _keySizeMax) {
-            algId = _algId;
-            encVerifierHashLen = _encVerifierHashLen;
-            keySizeMin = _keySizeMin;
-            keySizeMax = _keySizeMax;
+        CryptoAlgorithm(int algId, int encVerifierHashLen, int keySizeMin, int keySizeMax) {
+            this.algId = algId;
+            this.encVerifierHashLen = encVerifierHashLen;
+            this.keySizeMin = keySizeMin;
+            this.keySizeMax = keySizeMax;
         }
 
         /**
@@ -103,11 +103,11 @@ public class EncryptionHeader {
         /**
          * Returns {@code true} if the given key size is supported by this algorithm.
          *
-         * @param _keySize a key size in bits
+         * @param keySize a key size in bits
          * @return {@code true} if the given key size is supported by this algorithm
          */
-        public boolean isValidKeySize(int _keySize) {
-            return keySizeMin <= _keySize && _keySize <= keySizeMax;
+        public boolean isValidKeySize(int keySize) {
+            return keySizeMin <= keySize && keySize <= keySizeMax;
         }
     }
 
@@ -120,8 +120,8 @@ public class EncryptionHeader {
 
         private final int algId;
 
-        HashAlgorithm(int _algId) {
-            algId = _algId;
+        HashAlgorithm(int algId) {
+            this.algId = algId;
         }
 
         /**
@@ -331,24 +331,24 @@ public class EncryptionHeader {
     }
 
     @SuppressWarnings("PMD.ParameterAssignment")
-    private static int parseKeySize(int _keySize, CryptoAlgorithm _cryptoAlg, String _cspName) {
-        if (_keySize != 0) {
-            return _keySize;
+    private static int parseKeySize(int keySize, CryptoAlgorithm cryptoAlg, String cspName) {
+        if (keySize != 0) {
+            return keySize;
         }
 
         // if keySize is 0, then use algorithm/provider default
-        if (_cryptoAlg == CryptoAlgorithm.RC4) {
+        if (cryptoAlg == CryptoAlgorithm.RC4) {
 
             // the default key size depends on the crypto service provider. if the
             // provider name was not given, or contains the string " base " use the
             // Base provider default. otherwise, use the Strong provider default.
             // CSPs: http://msdn.microsoft.com/en-us/library/windows/desktop/bb931357%28v=vs.85%29.aspx
-            _cspName = _cspName.trim().toLowerCase(Locale.ROOT);
-            return _cspName.isEmpty() || _cspName.contains(CSP_BASE_STRING) ? RC4_BASE_DEFAULT_KEY_SIZE : RC4_STRONG_DEFAULT_KEY_SIZE;
+            cspName = cspName.trim().toLowerCase(Locale.ROOT);
+            return cspName.isEmpty() || cspName.contains(CSP_BASE_STRING) ? RC4_BASE_DEFAULT_KEY_SIZE : RC4_STRONG_DEFAULT_KEY_SIZE;
         }
 
         // for all other algorithms, use min key size
-        return _cryptoAlg.getKeySizeMin();
+        return cryptoAlg.getKeySizeMin();
     }
 
     private static String readCspName(ByteBuffer buffer) {

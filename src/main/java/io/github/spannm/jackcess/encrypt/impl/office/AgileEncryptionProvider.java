@@ -24,10 +24,10 @@ import java.util.Arrays;
  * with a page specific IV, to decrypt the database pages.
  */
 public final class AgileEncryptionProvider extends BlockCipherProvider {
-    private static final int             RESERVED_VAL             = 0x40;
-    private static final byte[]          ENC_VERIFIER_INPUT_BLOCK = {(byte) 0xfe, (byte) 0xa7, (byte) 0xd2, (byte) 0x76, (byte) 0x3b, (byte) 0x4b, (byte) 0x9e, (byte) 0x79};
-    private static final byte[]          ENC_VERIFIER_VALUE_BLOCK = {(byte) 0xd7, (byte) 0xaa, (byte) 0x0f, (byte) 0x6d, (byte) 0x30, (byte) 0x61, (byte) 0x34, (byte) 0x4e};
-    private static final byte[]          ENC_VALUE_BLOCK          = {(byte) 0x14, (byte) 0x6e, (byte) 0x0b, (byte) 0xe7, (byte) 0xab, (byte) 0xac, (byte) 0xd0, (byte) 0xd6};
+    private static final int    RESERVED_VAL             = 0x40;
+    private static final byte[] ENC_VERIFIER_INPUT_BLOCK = {(byte) 0xfe, (byte) 0xa7, (byte) 0xd2, (byte) 0x76, (byte) 0x3b, (byte) 0x4b, (byte) 0x9e, (byte) 0x79};
+    private static final byte[] ENC_VERIFIER_VALUE_BLOCK = {(byte) 0xd7, (byte) 0xaa, (byte) 0x0f, (byte) 0x6d, (byte) 0x30, (byte) 0x61, (byte) 0x34, (byte) 0x4e};
+    private static final byte[] ENC_VALUE_BLOCK          = {(byte) 0x14, (byte) 0x6e, (byte) 0x0b, (byte) 0xe7, (byte) 0xab, (byte) 0xac, (byte) 0xd0, (byte) 0xd6};
 
     private final CTEncryption           encryptDesc;
     private final CTPasswordKeyEncryptor pwdKeyEnc;

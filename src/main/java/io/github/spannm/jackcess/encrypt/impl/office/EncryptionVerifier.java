@@ -15,11 +15,11 @@ public class EncryptionVerifier {
     private static final int SALT_SIZE         = 16;
     private static final int ENC_VERIFIER_SIZE = 16;
 
-    private final int        saltSize;
-    private final byte[]     salt;
-    private final byte[]     encryptedVerifier;
-    private final int        verifierHashSize;
-    private final byte[]     encryptedVerifierHash;
+    private final int    saltSize;
+    private final byte[] salt;
+    private final byte[] encryptedVerifier;
+    private final int    verifierHashSize;
+    private final byte[] encryptedVerifierHash;
 
     /**
      * Reads a verifier from the given buffer.

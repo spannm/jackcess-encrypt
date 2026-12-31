@@ -37,16 +37,16 @@ import javax.xml.parsers.ParserConfigurationException;
  * at runtime even though the model classes were generated from the corresponding schemas.
  */
 public final class XmlEncryptionParser {
-    private static final Logger         LOGGER                   = Logger.getLogger(XmlEncryptionParser.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(XmlEncryptionParser.class.getName());
 
-    private static final String         ENC_NS                   = "http://schemas.microsoft.com/office/2006/encryption";
-    private static final String         PWD_NS                   = "http://schemas.microsoft.com/office/2006/keyEncryptor/password";
-    private static final String         CERT_NS                  = "http://schemas.microsoft.com/office/2006/keyEncryptor/certificate";
+    private static final String ENC_NS  = "http://schemas.microsoft.com/office/2006/encryption";
+    private static final String PWD_NS  = "http://schemas.microsoft.com/office/2006/keyEncryptor/password";
+    private static final String CERT_NS = "http://schemas.microsoft.com/office/2006/keyEncryptor/certificate";
 
-    private static final Base64.Decoder B64_DEC                  = Base64.getDecoder();
+    private static final Base64.Decoder B64_DEC = Base64.getDecoder();
 
     private static final EntityResolver IGNORING_ENTITY_RESOLVER =
-            (publicId, systemId) -> new InputSource(new StringReader(""));
+        (publicId, systemId) -> new InputSource(new StringReader(""));
 
     private XmlEncryptionParser() {
     }

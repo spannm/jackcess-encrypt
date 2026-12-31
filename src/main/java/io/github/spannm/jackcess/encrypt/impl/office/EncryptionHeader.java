@@ -20,25 +20,25 @@ import java.util.Set;
  */
 public class EncryptionHeader {
     /** charset used by office encryption for all strings, including passwords */
-    public static final Charset UNICODE_CHARSET             = StandardCharsets.UTF_16LE;
+    public static final Charset UNICODE_CHARSET = StandardCharsets.UTF_16LE;
 
     /** header flag indicating CryptoAPI encryption */
-    public static final int     FCRYPTO_API_FLAG            = 0x04;
+    public static final int FCRYPTO_API_FLAG = 0x04;
     /** header flag indicating that document properties are encrypted */
-    public static final int     FDOC_PROPS_FLAG             = 0x08;
+    public static final int FDOC_PROPS_FLAG  = 0x08;
     /** header flag indicating an external (unsupported) crypto provider */
-    public static final int     FEXTERNAL_FLAG              = 0x10;
+    public static final int FEXTERNAL_FLAG   = 0x10;
     /** header flag indicating AES encryption */
-    public static final int     FAES_FLAG                   = 0x20;
+    public static final int FAES_FLAG        = 0x20;
 
-    private static final int    ALGID_FLAGS                 = 0;
-    private static final int    ALGID_RC4                   = 0x6801;
-    private static final int    ALGID_AES_128               = 0x660E;
-    private static final int    ALGID_AES_192               = 0x660F;
-    private static final int    ALGID_AES_256               = 0x6610;
+    private static final int ALGID_FLAGS   = 0;
+    private static final int ALGID_RC4     = 0x6801;
+    private static final int ALGID_AES_128 = 0x660E;
+    private static final int ALGID_AES_192 = 0x660F;
+    private static final int ALGID_AES_256 = 0x6610;
 
-    private static final int    HASHALGID_FLAGS             = 0;
-    private static final int    HASHALGID_SHA1              = 0x8004;
+    private static final int HASHALGID_FLAGS = 0;
+    private static final int HASHALGID_SHA1  = 0x8004;
 
     private static final String CSP_BASE_STRING             = " base ";
     private static final int    RC4_BASE_DEFAULT_KEY_SIZE   = 0x28;

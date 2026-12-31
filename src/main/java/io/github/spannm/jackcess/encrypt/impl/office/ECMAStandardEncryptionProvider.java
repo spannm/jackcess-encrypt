@@ -28,12 +28,12 @@ public class ECMAStandardEncryptionProvider extends BlockCipherProvider {
     private static final Set<EncryptionHeader.HashAlgorithm>   VALID_HASH_ALGOS   = EnumSet.of(EncryptionHeader.HashAlgorithm.SHA1);
     private static final int                                   HASH_ITERATIONS    = 50000;
 
-    private final int                                          hashIterations;
-    private final EncryptionHeader                             header;
-    private final EncryptionVerifier                           verifier;
-    private byte[]                                             pwdBytes;
-    private byte[]                                             baseHash;
-    private final int                                          encKeyByteSize;
+    private final int                hashIterations;
+    private final EncryptionHeader   header;
+    private final EncryptionVerifier verifier;
+    private byte[]                   pwdBytes;
+    private byte[]                   baseHash;
+    private final int                encKeyByteSize;
 
     /**
      * Creates a new provider using the standard number of hash iterations.

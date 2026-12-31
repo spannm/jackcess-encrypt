@@ -41,7 +41,7 @@ final class XmlEncryptionParserTest {
         DocumentBuilder builder = XmlEncryptionParser.newBuilder(factory);
 
         String xml = "<!DOCTYPE encryption SYSTEM \"http://127.0.0.1:1/unused.dtd\">"
-                + "<encryption xmlns=\"" + ENC_NS + "\"/>";
+            + "<encryption xmlns=\"" + ENC_NS + "\"/>";
         Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
 
         assertThat(doc.getDocumentElement().getLocalName()).isEqualTo("encryption");

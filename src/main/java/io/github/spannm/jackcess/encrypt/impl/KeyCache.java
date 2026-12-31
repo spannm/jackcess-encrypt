@@ -14,7 +14,7 @@ import java.util.Map;
 public abstract class KeyCache<K> {
     private static final int MAX_KEY_CACHE_SIZE = 5;
 
-    private final KeyMap<K>  map               = new KeyMap<>();
+    private final KeyMap<K> map = new KeyMap<>();
 
     /**
      * Creates a new, empty cache.

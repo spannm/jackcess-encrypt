@@ -55,10 +55,10 @@ public class MSISAMCryptCodecHandler extends BaseJetCryptCodecHandler {
     private static final int PASSWORD_DIGEST_LENGTH    = 0x10;
     private static final int MSISAM_MAX_ENCRYPTED_PAGE = 0xE;
     // Modern encryption using hashing
-    private static final int NEW_ENCRYPTION            = 0x6;
-    private static final int TRAILING_PWD_LEN          = 20;
+    private static final int NEW_ENCRYPTION   = 0x6;
+    private static final int TRAILING_PWD_LEN = 20;
 
-    private final byte[]     baseHash;
+    private final byte[] baseHash;
 
     MSISAMCryptCodecHandler(PageChannel channel, String password, Charset charset, ByteBuffer buffer) {
         super(channel, null);

@@ -23,10 +23,10 @@ public final class RC4CryptoAPIProvider extends StreamCipherProvider {
     private static final Set<EncryptionHeader.CryptoAlgorithm> VALID_CRYPTO_ALGOS = EnumSet.of(EncryptionHeader.CryptoAlgorithm.RC4);
     private static final Set<EncryptionHeader.HashAlgorithm>   VALID_HASH_ALGOS   = EnumSet.of(EncryptionHeader.HashAlgorithm.SHA1);
 
-    private final EncryptionHeader                             header;
-    private final EncryptionVerifier                           verifier;
-    private final byte[]                                       baseHash;
-    private final int                                          encKeyByteSize;
+    private final EncryptionHeader   header;
+    private final EncryptionVerifier verifier;
+    private final byte[]             baseHash;
+    private final int                encKeyByteSize;
 
     /**
      * Creates a new provider reading its configuration from the given encryption info buffer.

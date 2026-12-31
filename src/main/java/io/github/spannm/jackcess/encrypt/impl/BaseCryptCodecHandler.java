@@ -44,14 +44,14 @@ import java.util.Arrays;
 public abstract class BaseCryptCodecHandler implements CodecHandler {
 
     /** cipher init mode constant for decryption */
-    public static final boolean              CIPHER_DECRYPT_MODE = false;
+    public static final boolean CIPHER_DECRYPT_MODE = false;
     /** cipher init mode constant for encryption */
-    public static final boolean              CIPHER_ENCRYPT_MODE = true;
+    public static final boolean CIPHER_ENCRYPT_MODE = true;
 
-    private final PageChannel                channel;
-    private final byte[]                     encodingKey;
-    private KeyCache<CipherParameters>       paramCache;
-    private TempBufferHolder                 tempBufH;
+    private final PageChannel          channel;
+    private final byte[]               encodingKey;
+    private KeyCache<CipherParameters> paramCache;
+    private TempBufferHolder           tempBufH;
 
     /**
      * Creates a new handler for the given page channel.
